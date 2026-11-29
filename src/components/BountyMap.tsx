@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import axios from "axios";
+import { Check, Circle, Clock3, MapPin, RotateCcw } from "lucide-react";
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!;
 
@@ -61,42 +62,23 @@ export default function BountyMap() {
 
             if (lat == null || lng == null) return;
 
-            // Marker element (purple glow)
             const el = document.createElement("div");
+
             el.className = `
-                w-4 h-4 rounded-full cursor-pointer
+                h-11 w-11 cursor-pointer rounded-control after:absolute after:inset-3 after:border-2 after:border-ink-canvas
                 ${bounty.status === "completed"
-                    ? "bg-green-500 shadow-[0_0_12px_rgba(34,197,94,0.8)]"
-                    : "bg-primary shadow-[0_0_14px_rgba(134,107,255,0.9)]"}
-                border-2 border-white
+                    ? "after:rounded-field after:bg-mint"
+                    : "after:rounded-full after:bg-lime"}
             `;
 
-            // Popup HTML (Pager styled)
             const popup = new mapboxgl.Popup({ offset: 20 }).setHTML(`
-                <div style="
-                    font-family: system-ui;
-                    padding: 6px;
-                    max-width: 220px;
-                ">
-                    <strong>@${bounty.username}</strong><br/>
-                    <span style="font-size:12px;">
-                        ${bounty.description.slice(0, 80)}...
-                    </span>
-                    <br/>
-                    <span style="
-                        color:#866bff;
-                        font-weight:600;
-                        font-size:12px;
-                    ">
-                        ${bounty.reward} USDC
-                    </span>
-                    <br/>
-                    <span style="
-                        font-size:11px;
-                        color:${bounty.status === "completed" ? "#22c55e" : "#998dce"};
-                    ">
-                        ${bounty.status === "completed" ? "Completed" : "Active"}
-                    </span>
+                <div class="grid min-w-0 gap-2 p-3 pr-10 font-body text-sm leading-normal text-paper-text dark:text-ink-text">
+                    <p class="font-semibold [overflow-wrap:anywhere]">@${bounty.username}</p>
+                    <p class="[overflow-wrap:anywhere] text-paper-muted dark:text-ink-muted">${bounty.description.slice(0, 80)}...</p>
+                    <p class="font-mono font-semibold tabular-nums text-olive dark:text-lime">${bounty.reward} testnet USDC</p>
+                    <p class="inline-flex items-center gap-1.5 text-paper-muted dark:text-ink-muted">
+                        ${bounty.status === "completed" ? "Completed" : "Bounty location"}
+                    </p>
                 </div>
             `);
 
@@ -109,30 +91,72 @@ export default function BountyMap() {
         });
     }, [bounties]);
 
+
     return (
-        <div className="relative">
-            <div ref={mapContainer} className="h-[75vh] w-full" />
-            {loading && (
-                <div className="absolute inset-0 z-10 animate-pulse space-y-4 bg-backgroundLight/90 p-6 dark:bg-backgroundDark/90" aria-label="Loading map">
-                    <div className="h-8 w-48 rounded-lg bg-primary/10" />
-                    <div className="h-4 w-64 max-w-full rounded bg-primary/10" />
-                    <div className="flex h-[calc(75vh-5rem)] items-center justify-center rounded-xl bg-primary/10">
-                        <span className="rounded-full bg-white/80 px-4 py-2 text-sm font-medium dark:bg-cardDark/80">Loading map and bounties...</span>
+        <div className="grid min-h-0 min-w-0 grid-rows-[minmax(15rem,1fr)_auto] lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:grid-rows-1 lg:overflow-hidden lg:rounded-panel lg:border border-paper-line dark:border-ink-line">
+            <div className="relative min-h-0 min-w-0">
+                <div
+                    ref={mapContainer}
+                    role="region"
+                    aria-label="Interactive bounty map"
+                    className="h-[58dvh] min-h-60 w-full bg-ink-inset lg:h-full lg:min-h-0
+                        [&_.mapboxgl-ctrl-group_button]:h-11 [&_.mapboxgl-ctrl-group_button]:w-11
+                        [&_.mapboxgl-ctrl-group_button:focus-visible]:outline [&_.mapboxgl-ctrl-group_button:focus-visible]:outline-2 [&_.mapboxgl-ctrl-group_button:focus-visible]:outline-olive
+                        [&_.mapboxgl-popup-content]:rounded-control [&_.mapboxgl-popup-content]:bg-paper-surface [&_.mapboxgl-popup-content]:p-0 dark:[&_.mapboxgl-popup-content]:bg-ink-surface
+                        [&_.mapboxgl-popup-close-button]:min-h-11 [&_.mapboxgl-popup-close-button]:min-w-11 [&_.mapboxgl-popup-close-button]:rounded-control [&_.mapboxgl-popup-close-button]:text-xl [&_.mapboxgl-popup-close-button]:text-olive dark:[&_.mapboxgl-popup-close-button]:text-lime [&_.mapboxgl-popup-close-button:focus-visible]:outline [&_.mapboxgl-popup-close-button:focus-visible]:outline-2 [&_.mapboxgl-popup-close-button:focus-visible]:outline-olive dark:[&_.mapboxgl-popup-close-button:focus-visible]:outline-lime"
+                />
+                {loading && (
+                    <div role="status" className="absolute inset-0 z-10 grid place-items-center px-4 text-center bg-paper-inset dark:bg-ink-inset" aria-label="Loading map">
+                        <p className="text-base font-semibold">Loading map and bounties...</p>
                     </div>
-                </div>
-            )}
-            {!loading && error && (
-                <div role="alert" className="absolute inset-x-4 top-4 z-10 rounded-xl border border-red-500/30 bg-white/95 p-5 text-center shadow-lg dark:bg-cardDark/95">
-                    <p className="text-sm">{error}</p>
-                    <button onClick={() => void fetchBounties()} className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Retry</button>
-                </div>
-            )}
-            {!loading && !error && bounties.length === 0 && (
-                <div className="absolute inset-x-4 top-4 z-10 rounded-xl border border-primary/20 bg-white/95 p-5 text-center shadow-lg dark:bg-cardDark/95">
-                    <p className="font-semibold">No bounties to show yet</p>
-                    <p className="mt-1 text-sm text-textMutedDark">Posted bounties with locations will appear on the map.</p>
-                </div>
-            )}
+                )}
+                {!loading && error && (
+                    <div role="alert" className="absolute inset-x-3 top-3 z-10 max-w-sm space-y-3 rounded-control p-4 bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral">
+                        <p className="text-sm">{error}</p>
+                        <button onClick={() => void fetchBounties()} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
+                    </div>
+                )}
+                {!loading && !error && bounties.length === 0 && (
+                    <div className="absolute left-3 top-3 z-10 w-[calc(100%-5rem)] max-w-sm rounded-control p-4 bg-paper-surface dark:bg-ink-surface">
+                        <p className="font-semibold">No bounties to show yet</p>
+                        <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Posted bounties with locations will appear on the map.</p>
+                    </div>
+                )}
+            </div>
+
+            <section aria-labelledby="map-results-title" className="relative z-10 min-h-0 min-w-0 rounded-t-panel border-t lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 bg-paper-surface dark:bg-ink-surface border-paper-line dark:border-ink-line">
+                <header className="sticky top-0 z-10 space-y-1 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                    <h2 id="map-results-title" className="font-display text-xl font-bold leading-tight">Bounties on the map</h2>
+                    <p className="text-sm text-paper-muted dark:text-ink-muted">Compare rewards and deadlines, then find the matching pin.</p>
+                </header>
+                <ul className="divide-y divide-paper-line px-4 dark:divide-ink-line sm:px-6">
+                    {bounties.map((bounty) => (
+                        <li key={bounty._id} className="min-w-0 space-y-2 py-4">
+                            <h3 className="font-semibold [overflow-wrap:anywhere]">{bounty.description}</h3>
+                            <p className="flex items-start gap-2 text-sm text-paper-muted dark:text-ink-muted">
+                                <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                                <span className="min-w-0 [overflow-wrap:anywhere]">{bounty.location?.address || "Address unavailable"}</span>
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-sm font-semibold tabular-nums text-olive dark:text-lime">{bounty.reward} testnet USDC</span>
+                                <span className={`inline-flex items-center gap-1.5 rounded-field px-2 py-1 text-sm font-semibold capitalize ${bounty.status === "completed"
+                                    ? "bg-paper-paid text-paper-paid-text dark:bg-ink-paid dark:text-mint"
+                                    : bounty.status === "expired"
+                                        ? "bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral"
+                                        : bounty.status === "refunded"
+                                            ? "bg-paper-inset dark:bg-ink-inset text-paper-muted dark:text-ink-muted"
+                                            : "bg-paper-open text-olive dark:bg-ink-open dark:text-lime" }`}>
+                                    {bounty.status === "completed" ? <Check size={16} aria-hidden="true" /> : bounty.status === "expired" ? <Clock3 size={16} aria-hidden="true" /> : bounty.status === "refunded" ? <RotateCcw size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
+                                    {bounty.status}
+                                </span>
+                            </div>
+                            <p className="text-sm text-paper-muted dark:text-ink-muted">
+                                Ends <time dateTime={bounty.deadline} className="font-mono tabular-nums">{new Date(bounty.deadline).toLocaleString()}</time>
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            </section>
         </div>
     );
 }

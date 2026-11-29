@@ -2,31 +2,12 @@ import BountyMap from "@/components/BountyMap";
 
 export default function MapPage() {
     return (
-        <main className="min-h-screen bg-backgroundLight dark:bg-backgroundDark transition-colors duration-300">
-            <div className="max-w-6xl mx-auto px-4 py-6">
-
-                {/* Header */}
-                <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-textMainLight dark:text-textMainDark">
-                        Bounty Map
-                    </h1>
-                    <p className="text-sm text-textMutedDark">
-                        Explore active bounties around the world
-                    </p>
-                </div>
-
-                {/* Glass Container */}
-                <div className="
-                    rounded-2xl
-                    overflow-hidden
-                    border border-primary/20
-                    shadow-xl
-                    bg-white/60 dark:bg-cardDark/60
-                    backdrop-blur-md
-                ">
-                    <BountyMap />
-                </div>
-            </div>
+        <main className="mx-auto flex w-full max-w-[80rem] flex-col lg:h-dvh lg:gap-4 lg:px-6 lg:py-6 xl:px-8 2xl:px-12">
+            <header className="px-4 py-4 sm:px-6 lg:shrink-0 lg:p-0">
+                <h1 className="font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.024em]">Bounty map</h1>
+                <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Tap a pin to inspect its location and reward.</p>
+            </header>
+            <BountyMap />
         </main>
     );
 }
