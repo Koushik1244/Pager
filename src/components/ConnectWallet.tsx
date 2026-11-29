@@ -211,21 +211,22 @@
                 />
 
                 {showProviderPicker && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+                    <div className="fixed inset-0 z-[100] flex items-end justify-center lg:items-center lg:p-6">
                         <div
                             onClick={() => setShowProviderPicker(false)}
-                            className="absolute inset-0 bg-black/30 dark:bg-black/60 backdrop-blur-sm"
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-ink-canvas/65"
                         />
 
-                        <div className="relative w-[92%] max-w-sm rounded-2xl p-6 bg-white/90 dark:bg-cardDark/80 backdrop-blur-md border border-primary/20 dark:border-primary/30 shadow-xl">
-                            <h3 className="text-lg font-semibold text-textMainLight dark:text-textMainDark">
-                                Choose wallet
-                            </h3>
-                            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                                Multiple wallet extensions were detected. Pick the one you want to use.
-                            </p>
+                        <section role="dialog" aria-modal="true" aria-labelledby="choose-wallet-title" className="relative lg:max-w-sm flex max-h-[calc(100dvh-1rem)] w-full min-w-0 flex-col overflow-hidden rounded-t-panel bg-paper-surface text-paper-text shadow-overlay dark:bg-ink-surface dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel">
+                            <header className="shrink-0 space-y-1 border-b px-4 py-4 lg:px-6 border-paper-line dark:border-ink-line">
+                                <h3 id="choose-wallet-title" className="font-display text-xl font-bold">
+                                    Choose wallet
+                                </h3>
+                                <p className="text-sm text-paper-muted dark:text-ink-muted">Choose a wallet extension to continue.</p>
+                            </header>
 
-                            <div className="mt-4 space-y-2">
+                            <div className="min-h-0 space-y-2 overflow-y-auto px-4 py-4 lg:px-6">
                                 {providerOptions.map((option) => (
                                     <button
                                         key={option.label}
@@ -233,48 +234,50 @@
                                             setShowProviderPicker(false);
                                             await connectWithProvider(option.provider);
                                         }}
-                                        className="w-full rounded-lg border border-borderLight dark:border-borderDark bg-white dark:bg-neutralDark px-3 py-2 text-left text-sm font-medium text-textMainLight dark:text-textMainDark hover:bg-primary/10 dark:hover:bg-primary/20 transition"
+                                        className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                                     >
                                         {option.label}
                                     </button>
                                 ))}
                             </div>
 
-                            <button
-                                onClick={() => setShowProviderPicker(false)}
-                                className="mt-4 w-full rounded-lg bg-black dark:bg-neutralDark px-3 py-2 text-sm font-semibold text-white"
-                            >
-                                Cancel
-                            </button>
-                        </div>
+                            <footer className="sticky bottom-0 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                                <button
+                                    onClick={() => setShowProviderPicker(false)}
+                                    className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
+                                >
+                                    Cancel
+                                </button>
+                            </footer>
+                        </section>
                     </div>
                 )}
 
                 {/* ----------------- Main ----------------- */}
-                <div className="flex">
+                <div data-wallet-control className="flex min-w-0 items-center gap-2">
                     {/* Connect Button */}
                     {!user && (
                         <button
                             onClick={connectWallet}
                             disabled={loading}
-                            className={buttonClassName || "bg-black dark:bg-neutralDark text-white px-4 py-2 rounded-full text-sm font-semibold hover:scale-105 transition-all duration-200"}
+                            className={buttonClassName || "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"}
                         >
-                            {loading ? "Connecting..." : "Connect Wallet"}
+                            {loading ? "Connecting..." : "Connect wallet"}
                         </button>
                     )}
 
                     {/* Logged user info */}
                     {user && hasInlineContent && (
-                        <div className="flex items-center justify-between mb-4 gap-3">
-                            <div className="flex items-center gap-1">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1">
                                 {showLoginText && (
-                                    <span className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
+                                    <span className="text-sm text-paper-muted dark:text-ink-muted">
                                         Logged in as:
                                     </span>
                                 )}
 
                                 {showUserName && (
-                                    <span className="text-md font-semibold mt-2 mr-3 text-textMainLight dark:text-textMainDark">
+                                    <span className="max-w-[24vw] truncate text-sm font-semibold lg:max-w-[9rem] text-paper-text dark:text-ink-text">
                                         {displayName}
                                     </span>
                                 )}
@@ -283,7 +286,7 @@
                             {showLogoutButton && (
                                 <button
                                     onClick={logout}
-                                    className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm active:scale-95 transition-all duration-150"
+                                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                                 >
                                     Logout
                                 </button>
@@ -293,38 +296,43 @@
 
                     {/* Avatar Dropdown */}
                     {user && showAvatarDropdown && (
-                        <div className="relative inline-block">
+                        <div className="relative inline-flex shrink-0">
                             <button
                                 type="button"
                                 onClick={() =>
                                     setIsAvatarMenuOpen((prev) => !prev)
                                 }
-                                className="group"
+                                aria-label="Account options"
+                                aria-expanded={isAvatarMenuOpen}
+                                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control border hover:bg-paper-inset dark:hover:bg-ink-inset border-paper-line dark:border-ink-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                             >
-                                <div className="size-10 rounded-full border-2 border-primary/40 shadow-sm group-hover:scale-105 transition-all duration-300" ><img
+                                <img
                                     src={`https://i.pravatar.cc/150?u=${user.username}`}
-                                    className="w-96 rounded-full border-2 border-primary shadow-glow object-cover" /></div>
+                                    alt=""
+                                    className="size-8 rounded-field object-cover bg-paper-inset dark:bg-ink-inset"
+                                />
                             </button>
 
                             {isAvatarMenuOpen && (
-                                <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white dark:bg-cardDark border border-borderLight/60 dark:border-borderDark/70 shadow-2xl py-3 z-50">
-                                    <div className="px-3 pb-3 border-b border-borderLight/60 dark:border-borderDark/70">
-                                        <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                                <div className="absolute right-0 top-full z-50 mt-2 w-[min(16rem,calc(100vw-2rem))] space-y-1 rounded-panel border p-2 shadow-overlay lg:bottom-full lg:top-auto lg:mb-2 lg:mt-0 lg:w-52 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface text-paper-text dark:text-ink-text">
+                                    <div className="border-b px-3 py-2 border-paper-line dark:border-ink-line">
+                                        <p className="text-sm text-paper-muted dark:text-ink-muted">
                                             Logged in as
                                         </p>
-                                        <p className="text-sm font-semibold text-textMainLight dark:text-textMainDark truncate">
+                                        <p className="break-words text-sm font-semibold text-paper-text dark:text-ink-text">
                                             {displayName}
                                         </p>
                                     </div>
 
                                     <button
                                         onClick={toggleTheme}
-                                        className="flex items-center justify-between w-full px-3 py-2 hover:bg-primary/10 dark:hover:bg-primary/20 text-sm font-semibold"
+                                        aria-pressed={isDark}
+                                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                                     >
-                                        <span>Theme</span>
-                                        <div className="relative inline-flex items-center h-5 w-10 rounded-full bg-gray-200 dark:bg-gray-700">
+                                        <span>Dark mode</span>
+                                        <div aria-hidden="true" className="relative inline-flex h-5 w-10 items-center rounded-full border border-paper-control dark:border-ink-control bg-paper-inset dark:bg-ink-inset">
                                             <span
-                                                className={`inline-block w-4 h-4 bg-white rounded-full transform transition-transform duration-300 ${isDark
+                                                className={`inline-block size-4 rounded-full bg-olive motion-safe:transition-transform motion-safe:duration-[120ms] dark:bg-lime ${isDark
                                                     ? "translate-x-5"
                                                     : "translate-x-1"
                                                     }`}
@@ -334,14 +342,14 @@
 
                                     <button
                                         onClick={openNotifications}
-                                        className="w-full text-left px-3 py-2 hover:bg-primary/10 dark:hover:bg-primary/20 text-sm font-semibold"
+                                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                                     >
                                         Notifications
                                     </button>
 
                                     <button
                                         onClick={logout}
-                                        className="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 font-semibold"
+                                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] text-paper-alert-text dark:text-coral"
                                     >
                                         Logout
                                     </button>

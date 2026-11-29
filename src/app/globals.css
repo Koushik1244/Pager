@@ -2,25 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Root font tokens (easy to swap later) */
-:root {
-  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
+html {
+  color-scheme: light;
+  @apply min-h-screen bg-paper-canvas dark:bg-ink-canvas text-paper-text dark:text-ink-text;
 }
 
-/* Dark mode can override the same variable if you ever want different font there */
-/* .dark {
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-} */
+html.dark {
+  color-scheme: dark;
+}
 
-html,
 body {
-  @apply min-h-screen bg-backgroundLight text-textMainLight font-display;
+  @apply min-h-screen bg-paper-canvas dark:bg-ink-canvas text-paper-text dark:text-ink-text font-body;
 }
 
-/* Dark mode baseline */
-.dark body {
-  @apply bg-backgroundDark text-textMainDark;
+::selection {
+  @apply bg-lime text-ink-canvas;
 }
 
 /* Utility classes that match your reference HTML */

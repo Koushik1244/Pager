@@ -28,9 +28,12 @@ export default function MenuBar() {
 
     // Theme init
     useEffect(() => {
-        const stored = localStorage.getItem("theme");
+        let stored: string | null = null;
+        try {
+            stored = localStorage.getItem("theme");
+        } catch {}
 
-        if (stored === "dark") {
+        if (stored === null || stored === "dark") {
             document.documentElement.classList.add("dark");
             setIsDark(true);
         } else {
@@ -84,39 +87,31 @@ export default function MenuBar() {
     const header = (
         <header
             className={`
-        sticky top-0 z-[1000]  // ✅ CHANGED: sticky NOT fixed
-        transition-transform duration-300 ease-out
-        ${visible ? "translate-y-0" : "-translate-y-full"}
-        ${isMapPage ? "max-md:translate-y-0" : ""}
-        max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]
-        bg-white/90 dark:bg-[#1a1530]/95
-        backdrop-blur-md
-        border-b border-borderLight/50 dark:border-borderDark/50
-        px-5 py-3 lg:px-12
-      `}
+                sticky top-0 z-[1000] border-b px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))]
+                border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface text-paper-text dark:text-ink-text
+                motion-safe:transition-transform motion-safe:duration-[180ms]
+                focus-within:transform-none has-[#choose-wallet-title]:!transform-none
+                ${visible ? "transform-none" : "-translate-y-full"}
+                ${isMapPage ? "max-lg:transform-none" : ""}
+                lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:!transform-none lg:border-b-0 lg:border-r lg:p-4
+            `}
         >
-            <div className="mx-auto flex max-w-6xl items-center justify-between">
-                {/* Logo */}
+            <div className="mx-auto flex min-w-0 items-center justify-between gap-2 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-6">
                 <button
                     type="button"
                     onClick={() => router.push("/")}
-                    className="flex items-center hover:scale-105 transition-transform duration-200"
+                    aria-label="Pager home"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-control px-1 lg:self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
                 >
-                    <div className="relative h-9 w-28">
-                        <Image
-                            src="/pager-logo.svg"
-                            alt="Pager logo"
-                            fill
-                            sizes="40px"
-                            className="object-contain"
-                            priority
-                        />
+                    <div className="relative h-8 w-28 lg:h-10 lg:w-36">
+                        <Image src="/pager-logo-light.svg" alt="" fill sizes="(min-width: 1024px) 144px, 112px" className="object-contain dark:hidden" priority />
+                        <Image src="/pager-logo-dark.svg" alt="" fill sizes="(min-width: 1024px) 144px, 112px" className="hidden object-contain dark:block" priority />
                     </div>
                 </button>
 
-                {/* Nav */}
-                <nav className="hidden md:flex items-center gap-7">
-                    {isLanding && <a href="#how-it-works" className="text-sm font-semibold text-gray-500 transition hover:text-primary dark:text-gray-400">How it works</a>}
+                {isLanding && <a href="#how-it-works" className="hidden min-h-11 items-center rounded-control px-3 text-sm font-semibold sm:inline-flex lg:hidden text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime">How it works</a>}
+
+                <nav aria-label="Desktop navigation" className="hidden space-y-1 lg:block">
                     {navItems.map((item) => {
                         const isActive = pathname.startsWith(item.href);
 
@@ -124,26 +119,20 @@ export default function MenuBar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`group relative px-1 py-1 text-md font-semibold transition-colors ${isActive
-                                        ? "text-primary"
-                                        : "text-gray-500 dark:text-gray-400 hover:text-primary"
-                                    }`}
+                                aria-current={isActive ? "page" : undefined}
+                                className={`relative flex min-h-11 min-w-0 items-center gap-3 rounded-control px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] ${isActive
+                                    ? "bg-paper-open font-semibold text-olive dark:bg-ink-open dark:text-lime"
+                                    : "text-paper-muted dark:text-ink-muted hover:bg-paper-inset dark:hover:bg-ink-inset"
+                                }`}
                             >
+                                <item.icon aria-hidden="true" size={20} />
                                 {item.label}
-
-                                <span
-                                    className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 rounded-full transition-all duration-300 ${isActive
-                                            ? "w-8 bg-primary shadow-glow"
-                                            : "w-0 group-hover:w-6 group-hover:bg-primary/70"
-                                        }`}
-                                />
                             </Link>
                         );
                     })}
                 </nav>
 
-                {/* Right */}
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 justify-end lg:mt-auto lg:justify-start lg:border-t lg:pt-4 lg:[&_[data-wallet-control]]:w-full border-paper-line dark:border-ink-line">
                     <ConnectWallet
                         showLoginText={false}
                         showUserName={true}
@@ -160,9 +149,9 @@ export default function MenuBar() {
             {header}
             <nav
                 aria-label="Mobile navigation"
-                className="fixed inset-x-0 bottom-0 z-40 h-[var(--mobile-tab-bar-height)] border-t border-borderLight/50 bg-white dark:border-borderDark/50 dark:bg-[#1a1530] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:hidden"
+                className="fixed inset-x-0 bottom-0 z-40 h-[var(--mobile-tab-bar-height)] border-t pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface"
             >
-                <div className="mx-auto grid h-full max-w-lg grid-cols-4 gap-1 px-2 py-1">
+                <div className="mx-auto grid h-full max-w-lg grid-cols-[minmax(90px,1.1fr)_repeat(3,minmax(0,1fr))] gap-1 px-2 py-1">
                     {navItems.map(({ href, label, icon: Icon }) => {
                         const isActive = pathname.startsWith(href);
 
@@ -171,9 +160,9 @@ export default function MenuBar() {
                                 key={href}
                                 href={href}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${isActive
-                                    ? "bg-primary/15 font-semibold text-textMainLight dark:text-textMainDark"
-                                    : "font-medium text-gray-600 hover:bg-primary/10 dark:text-gray-300"
+                                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-control px-1 text-sm leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] ${isActive
+                                    ? "bg-paper-open font-semibold text-olive dark:bg-ink-open dark:text-lime"
+                                    : "text-paper-muted dark:text-ink-muted hover:bg-paper-inset dark:hover:bg-ink-inset"
                                 }`}
                             >
                                 <Icon aria-hidden="true" className="size-5" />

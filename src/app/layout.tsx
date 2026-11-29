@@ -48,10 +48,10 @@ export default function RootLayout({
               (function() {
                 try {
                   const theme = localStorage.getItem('theme');
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {}
+                  document.documentElement.classList.toggle('dark', theme === null || theme === 'dark');
+                } catch (e) {
+                  document.documentElement.classList.add('dark');
+                }
               })();
             `,
           }}
@@ -60,10 +60,9 @@ export default function RootLayout({
 
       <body className={`
         ${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}
-        min-h-screen text-textMainLight dark:text-textMainDark font-body transition-colors duration-300
+        min-h-screen font-body motion-safe:transition-colors motion-safe:duration-[120ms]
         [--mobile-tab-bar-height:calc(4rem+1px+env(safe-area-inset-bottom))]
-        max-md:pb-[var(--mobile-tab-bar-height)]
-        max-md:[&_main>button.fixed.bottom-8.right-8]:bottom-[calc(var(--mobile-tab-bar-height)+2rem)]
+        pb-[var(--mobile-tab-bar-height)] lg:pb-0 lg:pl-60
       `}>
         <ToastProvider>
           <UserProvider>
