@@ -8,6 +8,39 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Pager v2 tokens. Older classes support screens still in the rollout.
+        "ink-canvas": "#0B0D10",
+        "ink-surface": "#12161B",
+        "ink-inset": "#1A2027",
+        "ink-line": "#303740",
+        "ink-control": "#697581",
+        "ink-text": "#EDF1F4",
+        "ink-muted": "#AAB4BF",
+        "paper-canvas": "#F6F4EE",
+        "paper-surface": "#FFFFFF",
+        "paper-inset": "#ECE9DF",
+        "paper-line": "#D8D5CB",
+        "paper-control": "#72786A",
+        "paper-text": "#181D18",
+        "paper-muted": "#485046",
+        "lime": "#C8F545",
+        "lime-hover": "#D8FA70",
+        "olive": "#3B530D",
+        "ink-open": "#243019",
+        "paper-open": "#E6F2C9",
+        "coral": "#FF6B57",
+        "ink-alert": "#351C1C",
+        "paper-alert": "#FCE8E1",
+        "paper-alert-text": "#8D2F23",
+        "aqua": "#4FD1C5",
+        "ink-info": "#153032",
+        "paper-info": "#DFF4EF",
+        "paper-info-text": "#125F59",
+        "mint": "#96D3AE",
+        "ink-paid": "#172E24",
+        "paper-paid": "#E2F1E6",
+        "paper-paid-text": "#24523A",
+
         // Core brand accent (same for light & dark)
         primary: "#866bff",
 
@@ -58,11 +91,15 @@ module.exports = {
       },
 
       fontFamily: {
-        // Use this everywhere: font-display
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        display: ["var(--font-bricolage, Arial)", "sans-serif"],
+        body: ["var(--font-instrument, Arial)", "sans-serif"],
+        mono: ["var(--font-geist-mono, Consolas)", "monospace"],
       },
 
       borderRadius: {
+        field: "6px",
+        control: "10px",
+        panel: "16px",
         // Light mode reference (rounded)
         DEFAULT: "1rem",
         lg: "2rem",
@@ -71,6 +108,7 @@ module.exports = {
       },
 
       boxShadow: {
+        overlay: "0 8px 24px rgba(11, 13, 16, 0.18)",
         // Soft glow for accent buttons / FAB
         glow: "0 0 30px rgba(134, 107, 255, 0.35)",
       },

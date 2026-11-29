@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 2,
+  "title": "Design System for Pager",
+  "extensions": {
+    "colorMeta": {
+      "ink-canvas": {
+        "role": "neutral",
+        "displayName": "Ink Canvas"
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "Ink Surface"
+      },
+      "ink-inset": {
+        "role": "neutral",
+        "displayName": "Ink Inset"
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Ink Line"
+      },
+      "ink-control": {
+        "role": "neutral",
+        "displayName": "Ink Control"
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Ink Text"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted"
+      },
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "Paper Canvas"
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Paper Surface"
+      },
+      "paper-inset": {
+        "role": "neutral",
+        "displayName": "Paper Inset"
+      },
+      "paper-line": {
+        "role": "neutral",
+        "displayName": "Paper Line"
+      },
+      "paper-control": {
+        "role": "neutral",
+        "displayName": "Paper Control"
+      },
+      "paper-text": {
+        "role": "neutral",
+        "displayName": "Paper Text"
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper Muted"
+      },
+      "lime": {
+        "role": "primary",
+        "displayName": "Lime"
+      },
+      "lime-hover": {
+        "role": "primary",
+        "displayName": "Lime Hover"
+      },
+      "olive": {
+        "role": "primary",
+        "displayName": "Olive"
+      },
+      "ink-open": {
+        "role": "status",
+        "displayName": "Ink Open"
+      },
+      "paper-open": {
+        "role": "status",
+        "displayName": "Paper Open"
+      },
+      "coral": {
+        "role": "status",
+        "displayName": "Coral"
+      },
+      "ink-alert": {
+        "role": "status",
+        "displayName": "Ink Alert"
+      },
+      "paper-alert": {
+        "role": "status",
+        "displayName": "Paper Alert"
+      },
+      "paper-alert-text": {
+        "role": "status",
+        "displayName": "Paper Alert Text"
+      },
+      "aqua": {
+        "role": "status",
+        "displayName": "Aqua"
+      },
+      "ink-info": {
+        "role": "status",
+        "displayName": "Ink Info"
+      },
+      "paper-info": {
+        "role": "status",
+        "displayName": "Paper Info"
+      },
+      "paper-info-text": {
+        "role": "status",
+        "displayName": "Paper Info Text"
+      },
+      "mint": {
+        "role": "status",
+        "displayName": "Mint"
+      },
+      "ink-paid": {
+        "role": "status",
+        "displayName": "Ink Paid"
+      },
+      "paper-paid": {
+        "role": "status",
+        "displayName": "Paper Paid"
+      },
+      "paper-paid-text": {
+        "role": "status",
+        "displayName": "Paper Paid Text"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing headline and large non-monetary figures."
+      },
+      "heading": {
+        "displayName": "Page heading",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Section and dialog headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and form entry."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Controls and status labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Testnet rewards, countdowns, addresses, and hashes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 8px 24px rgba(11,13,16,0.18)",
+        "purpose": "Lift dialogs or floating controls above the content."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "120ms ease-out",
+        "purpose": "Color and focus feedback."
+      },
+      {
+        "name": "dialog",
+        "value": "180ms ease-out",
+        "purpose": "Dialog entrance when reduced motion is off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Lock funds or submit at the end of a flow.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Post a bounty</button>",
+      "css": ".ds-primary{min-height:44px;padding:12px 16px;border:0;border-radius:10px;background:#C8F545;color:#0B0D10;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-primary:hover{background:#D8FA70}.ds-primary:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action in the same flow.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Cancel</button>",
+      "css": ".ds-secondary{min-height:44px;padding:12px 16px;border:1px solid #697581;border-radius:10px;background:#12161B;color:#EDF1F4;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-secondary:hover{background:#1A2027}.ds-secondary:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Persistent label and visible boundary.",
+      "html": "<label class=\"ds-field-label\">Username<input class=\"ds-field\" placeholder=\"Enter a username\"></label>",
+      "css": ".ds-field-label{display:grid;gap:8px;color:#EDF1F4;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-field{min-height:48px;padding:12px;border:1px solid #697581;border-radius:6px;background:#1A2027;color:#EDF1F4;font:400 16px \"Instrument Sans\",Arial,sans-serif}.ds-field::placeholder{color:#AAB4BF}.ds-field:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+    },
+    {
+      "name": "Active destination",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Icon and readable text in the rail or tab bar.",
+      "html": "<a class=\"ds-nav\" href=\"/dashboard\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg> Dashboard</a>",
+      "css": ".ds-nav{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:#243019;color:#C8F545;font:600 14px \"Instrument Sans\",Arial,sans-serif;text-decoration:none}.ds-nav:hover{text-decoration:underline;text-underline-offset:4px}.ds-nav:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+    },
+    {
+      "name": "Pending status",
+      "kind": "chip",
+      "refersTo": "chip-pending",
+      "description": "A readable label and clock for a pending outcome.",
+      "html": "<span class=\"ds-chip\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg> Pending review</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:#153032;color:#4FD1C5;font:600 14px \"Instrument Sans\",Arial,sans-serif}"
+    },
+    {
+      "name": "Bounty summary",
+      "kind": "card",
+      "refersTo": "bounty-row",
+      "description": "Reward and time are grouped before the next action.",
+      "html": "<article class=\"ds-bounty\"><h3>Check the garden entrance</h3><p class=\"ds-reward\">12 testnet USDC</p><p>Open · 2h 30m left</p></article>",
+      "css": ".ds-bounty{padding:16px;border:1px solid #303740;border-radius:16px;background:#12161B;color:#EDF1F4;font:400 16px \"Instrument Sans\",Arial,sans-serif}.ds-bounty h3{margin:0 0 8px;font:700 20px \"Bricolage Grotesque\",Arial,sans-serif}.ds-bounty p{margin:4px 0}.ds-reward{color:#C8F545;font-family:\"Geist Mono\",Consolas,monospace;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pager in ink, paper, and lime",
+    "overview": "A legible field app for location-based bounties, photo proof, and testnet payouts. Phone layouts prioritize a reachable next action. Desktop layouts add navigation and context beside the work.",
+    "keyCharacteristics": [
+      "Ink and paper themes",
+      "One clear lime action",
+      "Persistent desktop rail",
+      "Single-column touch layouts",
+      "Tabular testnet rewards and countdowns"
+    ],
+    "rules": [
+      {
+        "name": "Read the outcome in one glance",
+        "body": "Keep reward, time, status, and next action together.",
+        "section": "layout"
+      },
+      {
+        "name": "Name each state",
+        "body": "Pair status labels with icons and use the measured theme pairs.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Use opaque, measured foreground and background pairs.",
+      "Use a named dialog and keep the action visible while content scrolls."
+    ],
+    "donts": [
+      "Avoid gradient text and nested cards.",
+      "Avoid using status color without a label."
+    ]
+  }
+}
