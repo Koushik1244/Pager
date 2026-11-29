@@ -24,7 +24,6 @@ export default function MenuBar() {
     const [lastScrollY, setLastScrollY] = useState(0); // ✅ NEW
 
     const isMapPage = pathname === "/map";
-    const isLanding = pathname === "/";
 
     // Theme init
     useEffect(() => {
@@ -108,8 +107,6 @@ export default function MenuBar() {
                         <Image src="/pager-logo-dark.svg" alt="" fill sizes="(min-width: 1024px) 144px, 112px" className="hidden object-contain dark:block" priority />
                     </div>
                 </button>
-
-                {isLanding && <a href="#how-it-works" className="hidden min-h-11 items-center rounded-control px-3 text-sm font-semibold sm:inline-flex lg:hidden text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime">How it works</a>}
 
                 <nav aria-label="Desktop navigation" className="hidden space-y-1 lg:block">
                     {navItems.map((item) => {

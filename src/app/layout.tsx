@@ -3,7 +3,7 @@
 import type { Viewport } from "next";
 import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { UserProvider } from "@/context/UserContext";
-import MenuBar from "@/components/MenuBar";
+import AppShell from "@/components/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
@@ -61,13 +61,10 @@ export default function RootLayout({
       <body className={`
         ${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}
         min-h-screen font-body motion-safe:transition-colors motion-safe:duration-[120ms]
-        [--mobile-tab-bar-height:calc(4rem+1px+env(safe-area-inset-bottom))]
-        pb-[var(--mobile-tab-bar-height)] lg:pb-0 lg:pl-60
       `}>
         <ToastProvider>
           <UserProvider>
-            <MenuBar />
-            {children}
+            <AppShell>{children}</AppShell>
           </UserProvider>
         </ToastProvider>
       </body>
