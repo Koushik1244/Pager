@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import GlassModal from "../ui/GlassModal";
-import GlassCard from "../ui/GlassCard";
 
 type Props = {
     open: boolean;
@@ -23,71 +21,50 @@ export default function CreateUsernameModal({
 
     return (
         <GlassModal onClose={onClose} open={open} maxWidth="max-w-md">
-            <GlassCard className="p-8 text-center">
-                {/* Icon */}
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/20">
-                    <div className="h-6 w-6 rounded-full bg-primary" />
+            <section role="dialog" aria-modal="true" aria-labelledby="choose-username-title" className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]">
+                <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">
+                    <div>
+                        <h2 id="choose-username-title" className="font-display text-xl font-bold leading-tight">Choose your username</h2>
+                        <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Other people can find you by this name.</p>
+                    </div>
+                </header>
+                <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+                    <div className="space-y-2">
+                        <label htmlFor="setup-username" className="block text-sm font-semibold">Username</label>
+                        <input
+                            id="setup-username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            placeholder="Enter a username"
+                            className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <p className="text-sm font-semibold">Suggestions</p>
+                        <div className="flex flex-wrap gap-2">
+                            {suggestions.map((name) => (
+                                <button
+                                    key={name}
+                                    type="button"
+                                    onClick={() => setUsername(name)}
+                                    className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
+                                >
+                                    {name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
-
-                <h2 className="text-2xl font-bold text-textMainLight dark:text-textMainDark mb-2">
-                    Choose your username
-                </h2>
-
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                    This is how you will be identified on Pager.
-                </p>
-
-                {/* Input */}
-                <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g., satoshi_pager"
-                    className="
-            w-full rounded-xl
-            bg-white dark:bg-neutralDark
-            border border-borderLight dark:border-borderDark
-            px-4 py-3 text-sm outline-none
-            focus:ring-2 focus:ring-primary/40
-          "
-                />
-
-                {/* Suggestions */}
-                <p className="mt-4 mb-2 text-[10px] tracking-widest text-gray-400">
-                    SUGGESTIONS
-                </p>
-
-                <div className="flex flex-wrap justify-center gap-2 mb-6">
-                    {suggestions.map((name) => (
-                        <button
-                            key={name}
-                            type="button"
-                            onClick={() => setUsername(name)}
-                            className="
-                px-3 py-1 rounded-full text-xs
-                bg-gray-100 dark:bg-neutralDark
-                hover:bg-primary/10 dark:hover:bg-primary/20
-              "
-                        >
-                            {name}
-                        </button>
-                    ))}
-                </div>
-
-                <button
-                    onClick={onSave}
-                    disabled={!username.trim()}
-                    className="
-            w-full py-3 rounded-xl
-            bg-primary text-white font-semibold
-            shadow-glow
-            hover:scale-[1.02] active:scale-95
-            transition-all duration-200
-            disabled:opacity-50
-          "
-                >
-                    Continue to Feed
-                </button>
-            </GlassCard>
+                <footer className="sticky bottom-0 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                    <button
+                        onClick={onSave}
+                        disabled={!username.trim()}
+                        className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
+                    >
+                        Continue to feed
+                    </button>
+                </footer>
+            </section>
         </GlassModal>
     );
 }
