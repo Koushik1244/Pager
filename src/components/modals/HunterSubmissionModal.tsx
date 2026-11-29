@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Circle, X } from "lucide-react";
 import GlassModal from "@/components/ui/GlassModal";
 import ImageUploader from "@/components/ui/ImageUploader";
 import { useUser } from "@/context/UserContext";
@@ -133,39 +134,76 @@ export default function HunterSubmissionModal({
 
     return (
         <GlassModal open={open} onClose={onClose} maxWidth="max-w-md">
-            <div className="glass-modal p-6 space-y-4">
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="submit-proof-title"
+                className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]"
+            >
+                <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">
+                    <div className="min-w-0">
+                        <h2 id="submit-proof-title" className="font-display text-xl font-bold leading-tight">Submit proof</h2>
+                        <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Capture a live photo within 150 m of the bounty.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close submit proof dialog"
+                        className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control p-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
+                    >
+                        <X aria-hidden="true" size={20} />
+                    </button>
+                </header>
 
-                <h2 className="text-lg font-bold">
-                    Submit Proof
-                </h2>
+                <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+                    {bounty && (
+                        <div className="space-y-2 rounded-control p-3 bg-paper-inset dark:bg-ink-inset">
+                            <p className="font-semibold [overflow-wrap:anywhere]">{bounty.description}</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-mono text-sm font-semibold tabular-nums">{bounty.reward} testnet USDC</p>
+                                <span className="inline-flex items-center gap-1.5 rounded-field px-2 py-1 text-sm font-semibold capitalize bg-paper-open text-olive dark:bg-ink-open dark:text-lime">
+                                    <Circle aria-hidden="true" size={14} /> {bounty.status}
+                                </span>
+                            </div>
+                            <p className="text-sm text-paper-muted dark:text-ink-muted">
+                                Ends <time className="font-mono tabular-nums" dateTime={bounty.deadline}>{new Date(bounty.deadline).toLocaleString()}</time>
+                            </p>
+                        </div>
+                    )}
+                    <section aria-labelledby="proof-camera-title" className="space-y-2">
+                        <h3 id="proof-camera-title" className="text-sm font-semibold">Live photo</h3>
+                        <p role="status" className="rounded-field p-2 text-sm bg-paper-info text-paper-info-text dark:bg-ink-info dark:text-aqua">{locationMessage}</p>
+                        <ImageUploader
+                            key={`${open}:${bountyId}`}
+                            active={open}
+                            onUpload={setImageUrl}
+                            onBeforeCapture={verifyLocationBeforeCapture}
+                            onCaptured={setCapturedAt}
+                        />
+                    </section>
+                    <div className="space-y-2">
+                        <label htmlFor="proof-note" className="block text-sm font-semibold">Verification notes</label>
+                        <textarea
+                            id="proof-note"
+                            placeholder="Describe what you verified."
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            rows={3}
+                            className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
+                        />
+                    </div>
+                </div>
 
-                <textarea
-                    placeholder="Describe what you verified..."
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-3 rounded-xl bg-white dark:bg-neutralDark border border-borderLight dark:border-borderDark"
-                />
-
-                <p role="status" className="text-sm text-textMainLight dark:text-textMainDark">
-                    {locationMessage}
-                </p>
-
-                <ImageUploader
-                    key={`${open}:${bountyId}`}
-                    active={open}
-                    onUpload={setImageUrl}
-                    onBeforeCapture={verifyLocationBeforeCapture}
-                    onCaptured={setCapturedAt}
-                />
-
-                <button
-                    onClick={submit}
-                    disabled={loading || !imageUrl || !captureLocation || !capturedAt}
-                    className="w-full py-3 bg-primary text-white rounded-xl shadow-glow hover:scale-[1.01] transition disabled:opacity-50"
-                >
-                    {loading ? "Submitting..." : "Submit Proof"}
-                </button>
-            </div>
+                <footer className="sticky bottom-0 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                    <button
+                        onClick={submit}
+                        disabled={loading || !imageUrl || !captureLocation || !capturedAt}
+                        className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
+                    >
+                        {loading ? "Submitting..." : "Submit Proof"}
+                    </button>
+                </footer>
+            </section>
         </GlassModal>
     );
 }

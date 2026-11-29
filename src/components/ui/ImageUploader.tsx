@@ -199,7 +199,7 @@ export default function ImageUploader({
     };
 
     return (
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
             <canvas ref={canvasRef} className="hidden" />
 
             {cameraOpen && (
@@ -209,13 +209,14 @@ export default function ImageUploader({
                         autoPlay
                         playsInline
                         muted
-                        className="w-full max-h-80 rounded-xl bg-black object-cover"
+                        aria-label="Live camera preview"
+                        className="max-h-80 w-full rounded-control bg-ink-canvas object-contain"
                     />
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
                             onClick={captureFrame}
-                            className="flex-1 rounded-xl bg-primary py-3 font-semibold text-white shadow-glow"
+                            className="flex-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                         >
                             Capture
                         </button>
@@ -224,7 +225,7 @@ export default function ImageUploader({
                             onClick={() => {
                                 stopCamera();
                             }}
-                            className="rounded-xl border border-primary/20 px-4 py-3 text-sm"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                         >
                             Cancel
                         </button>
@@ -233,16 +234,16 @@ export default function ImageUploader({
             )}
 
             {!cameraOpen && preview && (
-                <img src={preview} alt="Captured submission preview" className="w-full max-h-80 rounded-xl object-cover" />
+                <img src={preview} alt="Photo captured with your camera" className="max-h-80 w-full rounded-control object-contain bg-paper-inset dark:bg-ink-inset" />
             )}
 
             {!cameraOpen && capturedBlob ? (
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-2">
                     <button
                         type="button"
                         onClick={retake}
                         disabled={uploading}
-                        className="flex-1 rounded-xl border border-primary/20 py-3 font-semibold disabled:opacity-50"
+                        className="flex-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                     >
                         Retake
                     </button>
@@ -250,7 +251,7 @@ export default function ImageUploader({
                         type="button"
                         onClick={usePhoto}
                         disabled={uploading}
-                        className="flex-1 rounded-xl bg-primary py-3 font-semibold text-white shadow-glow disabled:opacity-50"
+                        className="flex-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                     >
                         {uploading ? "Uploading..." : "Use photo"}
                     </button>
@@ -260,7 +261,7 @@ export default function ImageUploader({
                     type="button"
                     onClick={preview ? retake : openCamera}
                     disabled={uploading || isStartingCamera || !active}
-                    className="w-full rounded-xl bg-primary py-3 font-semibold text-white shadow-glow disabled:opacity-50"
+                    className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                 >
                     {uploading
                         ? "Uploading photo..."
@@ -270,7 +271,7 @@ export default function ImageUploader({
                 </button>
             )}
 
-            {cameraError && <p role="alert" className="text-sm text-red-500">{cameraError}</p>}
+            {cameraError && <p role="alert" className="rounded-field p-2 text-sm bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral">{cameraError}</p>}
         </div>
     );
 }
