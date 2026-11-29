@@ -47,7 +47,7 @@ export default function MapPicker({ onLocationSelect }: Props) {
     }, [onLocationSelect]);
 
     return (
-        <div className="w-full h-56 rounded-lg overflow-hidden border border-primary/20 shadow-inner">
+        <div role="region" aria-label="Choose bounty location" className="h-48 w-full min-w-0 overflow-hidden rounded-field border border-paper-control dark:border-ink-control bg-paper-inset dark:bg-ink-inset sm:h-56 [&_.mapboxgl-marker_svg_path:first-of-type]:!fill-olive dark:[&_.mapboxgl-marker_svg_path:first-of-type]:!fill-lime [&_canvas:focus-visible]:outline [&_canvas:focus-visible]:outline-2 [&_canvas:focus-visible]:-outline-offset-2 [&_canvas:focus-visible]:outline-olive dark:[&_canvas:focus-visible]:outline-lime">
             <div ref={mapContainer} className="w-full h-full" />
         </div>
     );

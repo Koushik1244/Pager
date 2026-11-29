@@ -9,7 +9,7 @@ import axios from "axios";
 import { useUser } from "@/context/UserContext";
 import { ethers, type Log, type LogDescription } from "ethers";
 import { ESCROW_ADDRESS, USDC_ADDRESS, ESCROW_ABI, ERC20_ABI } from "@/lib/contracts";
-import { IoImageSharp } from "react-icons/io5";
+import { X } from "lucide-react";
 import { signAction } from "@/lib/signAction";
 import { useToast } from "@/components/ui/Toast";
 
@@ -184,170 +184,108 @@ export default function BountyModal({ open, onClose }: Props) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-            {/* Overlay */}
+        <div className="fixed inset-0 z-[1100] flex items-end justify-center lg:items-center lg:p-6">
             <div
                 onClick={onClose}
-                className={`
-          absolute inset-0
-          bg-black/30 dark:bg-black/60
-          backdrop-blur-md
-          transition-opacity duration-300
-          ${open ? "opacity-100" : "opacity-0"}
-        `}
+                aria-hidden="true"
+                className={`absolute inset-0 bg-ink-canvas/70 motion-safe:transition-opacity motion-safe:duration-[180ms] ${open ? "opacity-100" : "opacity-0"}`}
             />
-
-            {/* Modal */}
-            <div
-                className={`
-          relative my-auto w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto
-          rounded-2xl p-6
-
-          /* Glass surface */
-          bg-white/90
-          dark:bg-cardDark/80
-          backdrop-blur-md
-
-          /* Borders */
-          border border-primary/20
-          dark:border-primary/30
-
-          /* Depth */
-          shadow-xl
-          dark:shadow-[0_30px_90px_rgba(0,0,0,0.7)]
-
-          /* Purple ambient glow */
-          before:absolute before:inset-0 before:rounded-2xl
-          before:bg-gradient-to-br before:from-primary/10 before:to-transparent
-          before:pointer-events-none
-
-          /* Animation */
-          transform transition-all duration-300 ease-out
-          ${open ? "scale-100 opacity-100" : "scale-95 opacity-0"}
-        `}
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="create-bounty-title"
+                className={`relative lg:max-w-[45rem] flex max-h-[calc(100dvh-1rem)] w-full min-w-0 flex-col overflow-hidden rounded-t-panel bg-paper-surface text-paper-text shadow-overlay dark:bg-ink-surface dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel motion-safe:transition-opacity motion-safe:duration-[180ms] ${open ? "opacity-100" : "opacity-0"}`}
             >
-                {/* Header */}
-                <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-4 flex items-center justify-between border-b border-primary/10 bg-white/90 px-6 py-4 backdrop-blur-md dark:bg-cardDark/95">
-                    <h2 className="text-lg font-bold text-textMainLight dark:text-textMainDark">
-                        Create Bounty
-                    </h2>
-
+                <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">
+                    <div className="min-w-0">
+                        <h2 id="create-bounty-title" className="font-display text-xl font-bold leading-tight">Create Bounty</h2>
+                        <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Describe the task, choose its location, and fund a testnet reward.</p>
+                    </div>
                     <button
                         onClick={onClose}
                         aria-label="Close create bounty dialog"
-                        className="text-gray-400 hover:text-primary transition"
+                        className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control p-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                     >
-                        <span className="material-symbols-outlined">close</span>
+                        <X size={20} aria-hidden="true" />
                     </button>
-                </div>
-
-                {/* Content */}
-                <div className="space-y-4">
-                    {/* Description */}
-                    <textarea
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="What’s happening at this location?"
-                        rows={3}
-                        className="
-              w-full p-3 rounded-lg
-              bg-white dark:bg-neutralDark
-              border border-borderLight dark:border-borderDark
-              outline-none
-              focus:ring-2 focus:ring-primary/40
-              transition
-            "
-                    />
-
-                    {/* Reward */}
-                    <input
-                        type="number"
-                        placeholder="Reward (USDC)"
-                        value={reward}
-                        onChange={(e) => setReward(e.target.value)}
-                        className="
-              w-full p-3 rounded-lg
-              bg-white dark:bg-neutralDark
-              border border-borderLight dark:border-borderDark
-              outline-none
-              focus:ring-2 focus:ring-primary/40
-            "
-                    />
-
-                    <div>
-                        <label htmlFor="bounty-deadline" className="mb-2 block text-sm font-medium text-textMainLight dark:text-textMainDark">
-                            Deadline
-                        </label>
-                        <select
-                            id="bounty-deadline"
-                            value={deadlineSeconds}
-                            onChange={(e) => setDeadlineSeconds(Number(e.target.value))}
-                            className="w-full rounded-lg border border-borderLight bg-white p-3 outline-none transition focus:ring-2 focus:ring-primary/40 dark:border-borderDark dark:bg-neutralDark"
-                        >
-                            <option value={3900}>1 hour</option>
-                            <option value={21600}>6 hours</option>
-                            <option value={86400}>24 hours</option>
-                            <option value={259200}>3 days</option>
-                            <option value={603000}>7 days</option>
-                        </select>
-                        <p className="mt-2 text-xs text-primary/70">
-                            Ends {new Date(Date.now() + deadlineSeconds * 1000).toLocaleString(undefined, {
-                                weekday: "short",
-                                day: "numeric",
-                                month: "short",
-                                hour: "numeric",
-                                minute: "2-digit",
-                            })}
-                        </p>
-                    </div>
-
-                    {/* Map Location Picker */}
-                    {/* <div className="text-sm text-primary/70 space-y-2"> */}
-                    <div className="mb-4">
-                        <p className="text-sm font-medium text-primary mb-2 flex items-center gap-2">
-                            <img src="/pager-icon.png" width={20} />
-                            Select Location
-                        </p>
-
-                        <MapPicker onLocationSelect={handleLocation} />
-
-                        {lat && lng && (
-                            <p className="text-xs text-primary/70 mt-2">
-                                Selected: {lat.toFixed(4)}, {lng.toFixed(4)}
+                </header>
+                <div className="grid min-h-0 min-w-0 gap-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 lg:grid-cols-2 lg:gap-8">
+                    <div className="min-w-0 space-y-4">
+                        <div className="space-y-2">
+                            <label htmlFor="bounty-description" className="block text-sm font-semibold">Task description</label>
+                            <textarea
+                                id="bounty-description"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                placeholder="What should the hunter verify?"
+                                rows={4}
+                                className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label htmlFor="bounty-reward" className="block text-sm font-semibold">Reward in testnet USDC</label>
+                            <input
+                                id="bounty-reward"
+                                type="number"
+                                placeholder="Enter amount"
+                                value={reward}
+                                onChange={(e) => setReward(e.target.value)}
+                                className="font-mono tabular-nums min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label htmlFor="bounty-deadline" className="block text-sm font-semibold">Deadline</label>
+                            <select
+                                id="bounty-deadline"
+                                value={deadlineSeconds}
+                                onChange={(e) => setDeadlineSeconds(Number(e.target.value))}
+                                aria-describedby="bounty-end-time"
+                                className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
+                            >
+                                <option value={3900}>1 hour</option>
+                                <option value={21600}>6 hours</option>
+                                <option value={86400}>24 hours</option>
+                                <option value={259200}>3 days</option>
+                                <option value={603000}>7 days</option>
+                            </select>
+                            <p id="bounty-end-time" className="text-sm font-mono tabular-nums text-paper-muted dark:text-ink-muted">
+                                Ends {new Date(Date.now() + deadlineSeconds * 1000).toLocaleString(undefined, {
+                                    weekday: "short",
+                                    day: "numeric",
+                                    month: "short",
+                                    hour: "numeric",
+                                    minute: "2-digit",
+                                })}
                             </p>
-                        )}
+                        </div>
                     </div>
-
-
-                    <div>
-                        <p className="text-sm font-medium text-primary mb-2 flex items-center gap-2">
-                            <IoImageSharp size={16} />
-                            Choose Image (optional)
-                        </p>
-
-                        <ImageUploader active={open} onUpload={(url) => setImageUrl(url)} />
+                    <div className="min-w-0 space-y-4">
+                        <section aria-labelledby="bounty-location-title" className="space-y-2">
+                            <h3 id="bounty-location-title" className="text-sm font-semibold">Bounty location</h3>
+                            <p className="text-sm text-paper-muted dark:text-ink-muted">Tap the map to place a pin.</p>
+                            <MapPicker onLocationSelect={handleLocation} />
+                            {lat && lng && (
+                                <p className="font-mono text-sm tabular-nums text-paper-muted dark:text-ink-muted">
+                                    Selected: {lat.toFixed(4)}, {lng.toFixed(4)}
+                                </p>
+                            )}
+                        </section>
+                        <section aria-labelledby="bounty-photo-title" className="space-y-2 [&_button]:!min-h-11 [&_button]:!rounded-control [&_button]:!border-paper-control [&_button]:!bg-paper-inset [&_button]:!text-paper-text [&_button]:!shadow-none [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-olive dark:[&_button]:!border-ink-control dark:[&_button]:!bg-ink-inset dark:[&_button]:!text-ink-text dark:[&_button:focus-visible]:outline-lime [&_[role=alert]]:!text-paper-alert-text dark:[&_[role=alert]]:!text-coral">
+                            <h3 id="bounty-photo-title" className="text-sm font-semibold">Reference photo (optional)</h3>
+                            <ImageUploader active={open} onUpload={(url) => setImageUrl(url)} />
+                        </section>
                     </div>
-
-                    {/* </div> */}
-
-                    {/* Submit */}
+                </div>
+                <footer className="sticky bottom-0 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
                     <button
                         onClick={createBounty}
                         disabled={loading}
-                        className="
-    w-full py-3 rounded-xl
-    bg-primary text-white font-semibold
-    shadow-glow
-    hover:scale-[1.01]
-    active:scale-95
-    transition-all duration-200
-  "
+                        className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                     >
                         {loading ? "Processing..." : "Lock Funds & Post"}
                     </button>
-
-                </div>
-            </div>
+                </footer>
+            </section>
         </div>
     );
 }

@@ -36,19 +36,22 @@ export default function GlassModal({
 
     return (
         <ModalPortal>
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[9999] flex items-end justify-center lg:items-center lg:p-6">
                 {/* Overlay */}
                 <div
                     onClick={onClose}
-                    className="absolute inset-0 bg-black/40 backdrop-blur-md"
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-ink-canvas/70"
                 />
 
                 {/* Modal */}
                 <div
                     className={`
-            relative w-full ${maxWidth}
-            transform transition-all duration-300 ease-out
-            ${open ? "scale-100 opacity-100" : "scale-95 opacity-0"}
+            relative max-h-[calc(100dvh-1rem)] w-full min-w-0 overflow-y-auto overscroll-contain rounded-t-panel text-paper-text shadow-overlay dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel
+            max-lg:!max-w-none ${maxWidth}
+            bg-paper-surface dark:bg-ink-surface
+            motion-safe:transition-opacity motion-safe:duration-[180ms]
+            ${open ? "opacity-100" : "opacity-0"}
           `}
                 >
                     {children}
