@@ -92,62 +92,73 @@ export default function PublicProfilePage() {
     }, [loadProfile]);
 
     if (loading) {
-        return <p className="mx-auto mt-16 max-w-4xl px-4 text-center">Loading profile...</p>;
+        return <p role="status" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">Loading profile...</p>;
     }
 
     if (!profile) {
-        return <p role="alert" className="mx-auto mt-16 max-w-4xl px-4 text-center">{error || "Profile not found"}</p>;
+        return <p role="alert" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">{error || "Profile not found"}</p>;
     }
 
     return (
-        <main className="mx-auto max-w-5xl space-y-10 px-4 py-10">
-            <section className="glass-card flex flex-col items-center gap-5 rounded-2xl border border-primary/20 bg-white/70 p-6 dark:bg-cardDark/70 md:flex-row">
+        <main className="space-y-6 mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12">
+            <header className="flex min-w-0 items-center gap-4 rounded-panel border p-4 sm:p-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
                 <img
                     src={`https://i.pravatar.cc/150?u=${encodeURIComponent(profile.username?.trim() || profile.walletAddress)}`}
-                    alt={`${profile.username || profile.walletAddress} profile`}
-                    className="h-20 w-20 rounded-full border-2 border-primary object-cover"
+                    alt=""
+                    className="size-16 shrink-0 rounded-control object-cover bg-paper-inset dark:bg-ink-inset"
                 />
-                <div>
-                    <h1 className="text-2xl font-bold">{profile.username ? `@${profile.username}` : profile.walletAddress}</h1>
-                    <p className="break-all font-mono text-sm text-textMutedDark">{profile.walletAddress}</p>
+                <div className="min-w-0">
+                    <h1 className="[overflow-wrap:anywhere] font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.024em]">{profile.username ? `@${profile.username}` : profile.walletAddress}</h1>
+                    <p className="mt-1 break-all font-mono text-sm text-paper-muted dark:text-ink-muted">{profile.walletAddress}</p>
                 </div>
-            </section>
+            </header>
 
             {createdBounties.length === 0 && submissions.length === 0 && (
-                <section className="rounded-2xl border border-primary/15 bg-white/60 p-6 text-center dark:bg-cardDark/60">
+                <section className="border-b pb-4 border-paper-line dark:border-ink-line">
                     <h2 className="font-semibold">No profile activity yet</h2>
-                    <p className="mt-2 text-sm text-textMutedDark">This profile has no bounties or submissions yet.</p>
+                    <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">This profile has no bounties or submissions yet.</p>
                 </section>
             )}
 
-            <section className="space-y-4">
-                <h2 className="text-xl font-bold">Bounties created ({createdBounties.length})</h2>
-                {createdBounties.length ? (
-                    <div className="grid gap-5 md:grid-cols-2">
-                        {createdBounties.map((bounty) => (
-                            <BountyCard
-                                key={bounty._id}
-                                bounty={bounty}
-                                onAccept={() => user && setSelectedBounty(bounty)}
-                            />
-                        ))}
-                    </div>
-                ) : <p className="text-textMutedDark">No bounties created yet.</p>}
-            </section>
+            <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] xl:gap-8">
+                <aside aria-label="Profile stats" className="min-w-0 space-y-4">
+                    <h2 className="font-display text-xl font-bold leading-tight">Activity summary</h2>
+                    <dl className="grid grid-cols-2 gap-4 border-y py-4 lg:grid-cols-1 border-paper-line dark:border-ink-line">
+                        <div><dt className="text-sm text-paper-muted dark:text-ink-muted">Bounties created</dt><dd className="font-display text-[2rem] font-bold">{createdBounties.length}</dd></div>
+                        <div><dt className="text-sm text-paper-muted dark:text-ink-muted">Proof submissions</dt><dd className="font-display text-[2rem] font-bold">{submissions.length}</dd></div>
+                    </dl>
+                </aside>
 
-            <section className="space-y-4">
-                <h2 className="text-xl font-bold">Submissions ({submissions.length})</h2>
-                {submissions.length ? (
-                    submissions.map(({ submission, bounty }) => (
-                        <div key={submission._id} className="space-y-2">
-                            <Link href={`/bounty/${bounty._id}`} className="text-sm font-semibold text-primary hover:underline">
-                                Submission for: {bounty.description}
-                            </Link>
-                            <SubmissionCard submission={submission} bounty={bounty} onApproved={loadProfile} />
-                        </div>
-                    ))
-                ) : <p className="text-textMutedDark">No submissions yet.</p>}
-            </section>
+                <div className="min-w-0 space-y-6">
+                    <section className="space-y-4">
+                        <h2 className="font-display text-xl font-bold leading-tight">Bounties created</h2>
+                        {createdBounties.length ? (
+                            <div className="grid min-w-0 gap-4">
+                                {createdBounties.map((bounty) => (
+                                    <BountyCard
+                                        key={bounty._id}
+                                        bounty={bounty}
+                                        onAccept={() => user && setSelectedBounty(bounty)}
+                                    />
+                                ))}
+                            </div>
+                        ) : <p className="text-sm text-paper-muted dark:text-ink-muted">No bounties created yet.</p>}
+                    </section>
+                    <section className="space-y-4 border-t pt-4 border-paper-line dark:border-ink-line">
+                        <h2 className="font-display text-xl font-bold leading-tight">Submissions</h2>
+                        {submissions.length ? (
+                            submissions.map(({ submission, bounty }) => (
+                                <div key={submission._id} className="min-w-0 space-y-2">
+                                    <Link href={`/bounty/${bounty._id}`} className="max-w-full [overflow-wrap:anywhere] inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
+                                        <span className="min-w-0">Proof for {bounty.description}</span>
+                                    </Link>
+                                    <SubmissionCard submission={submission} bounty={bounty} onApproved={loadProfile} />
+                                </div>
+                            ))
+                        ) : <p className="text-sm text-paper-muted dark:text-ink-muted">No submissions yet.</p>}
+                    </section>
+                </div>
+            </div>
 
             <HunterSubmissionModal
                 open={Boolean(selectedBounty)}

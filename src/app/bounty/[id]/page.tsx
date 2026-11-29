@@ -44,17 +44,17 @@ export default function BountyDetailPage() {
     }, [loadBounty]);
 
     if (loading) {
-        return <p className="mx-auto mt-16 max-w-3xl px-4 text-center">Loading bounty...</p>;
+        return <p role="status" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">Loading bounty...</p>;
     }
 
     if (error || !bounty) {
-        return <p role="alert" className="mx-auto mt-16 max-w-3xl px-4 text-center">{error || "Bounty not found"}</p>;
+        return <p role="alert" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">{error || "Bounty not found"}</p>;
     }
 
     return (
-        <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+        <main className="mx-auto min-w-0 max-w-[54rem] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
             <section>
-                <h1 className="mb-4 text-2xl font-bold">Bounty details</h1>
+                <h1 className="mb-4 font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.024em]">Bounty details</h1>
                 <BountyCard
                     bounty={bounty}
                     onAccept={() => {
@@ -67,10 +67,10 @@ export default function BountyDetailPage() {
                 />
             </section>
 
-            <section className="space-y-4">
-                <h2 className="text-xl font-bold">Submissions ({submissions.length})</h2>
+            <section className="min-w-0 space-y-4 border-t pt-4 border-paper-line dark:border-ink-line">
+                <h2 className="font-display text-xl font-bold leading-tight">Submissions ({submissions.length})</h2>
                 {submissions.length === 0 ? (
-                    <p className="text-textMutedDark">No submissions yet.</p>
+                    <p className="text-sm text-paper-muted dark:text-ink-muted">No submissions yet.</p>
                 ) : (
                     submissions.map((submission) => (
                         <SubmissionCard

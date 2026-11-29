@@ -5,8 +5,7 @@ import axios from "axios";
 import { useUser } from "@/context/UserContext";
 import Link from "next/link";
 import MediaViewer from "@/components/feed/MediaViewer";
-import { FaBolt, FaEdit } from "react-icons/fa";
-import { MdAssignment, MdOutlineAssignmentTurnedIn } from "react-icons/md";
+import { Check, Circle, Clock3, Pencil, RotateCcw } from "lucide-react";
 import { signAction } from "@/lib/signAction";
 
 export default function ProfilePage() {
@@ -92,68 +91,44 @@ export default function ProfilePage() {
 
     if (!user) {
         return (
-            <div className="text-center mt-20 text-textMainLight dark:text-textMainDark">
-                Connect wallet to view profile
-            </div>
+            <main className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 space-y-2"><h1 className="font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.024em]">Your profile</h1><p className="text-paper-muted dark:text-ink-muted">Connect your wallet to view your profile.</p></main>
         );
     }
 
     if (loading) {
         return (
-            <div className="text-center mt-20 text-textMainLight dark:text-textMainDark">
-                Loading profile...
-            </div>
+            <p role="status" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">Loading profile...</p>
         );
     }
 
     return (
-        <main className="max-w-5xl mx-auto px-4 py-10 space-y-10">
-
-            {/* Profile Header */}
-            <section className="glass-card bg-white/70 dark:bg-cardDark/70 backdrop-blur-md border border-primary/20 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-
-                <div className="flex items-center gap-6">
-                    {/* Avatar */}
-                    <div className="relative">
-                        <img
-                            src={`https://i.pravatar.cc/150?u=${user.username}`}
-                            className="w-24 h-24 rounded-full border-2 border-primary shadow-glow object-cover"
-                        />
-                        <div className="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1">
-                            <span className="text-sm">
-                                verified
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* User Info */}
-                    <div>
-                        <h2 className="text-2xl font-bold text-textMainLight dark:text-textMainDark">
-                            {user.username}
-                        </h2>
-
-                        <p className="text-xs text-textMutedDark font-mono">
-                            {user.walletAddress.slice(0, 6)}...
-                            {user.walletAddress.slice(-4)}
-                        </p>
-                    </div>
+        <main className="space-y-6 mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12">
+            <header className="flex min-w-0 items-center gap-4 rounded-panel border p-4 sm:p-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                <img src={`https://i.pravatar.cc/150?u=${user.username}`} alt="" className="size-16 shrink-0 rounded-control object-cover bg-paper-inset dark:bg-ink-inset" />
+                <div className="min-w-0">
+                    <h1 className="[overflow-wrap:anywhere] font-display text-[2rem] font-bold leading-[1.15] tracking-[-0.024em]">{user.username}</h1>
+                    <p className="mt-1 break-all font-mono text-sm text-paper-muted dark:text-ink-muted">{user.walletAddress}</p>
                 </div>
-
-                <div className="w-full md:w-auto space-y-3">
+            </header>
+            <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] xl:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] xl:gap-8">
+                <aside aria-label="Profile details" className="min-w-0 space-y-4">
+                    <h2 className="font-display text-xl font-bold leading-tight">Your activity</h2>
+                    <dl className="grid grid-cols-2 gap-4 border-y py-4 lg:grid-cols-1 border-paper-line dark:border-ink-line">
+                        <div><dt className="text-sm text-paper-muted dark:text-ink-muted">Bounties created</dt><dd className="font-display text-[2rem] font-bold">{createdBounties.length}</dd></div>
+                        <div><dt className="text-sm text-paper-muted dark:text-ink-muted">Proof submissions</dt><dd className="font-display text-[2rem] font-bold">{participatedCount}</dd></div>
+                    </dl>
                     <button
                         onClick={() => {
                             setNewUsername(user.username);
                             setUsernameError("");
                             setEditOpen((value) => !value);
                         }}
-                        className="bg-primary text-white px-5 py-2 rounded-xl font-semibold flex items-center gap-2"
+                        className="w-full inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                     >
-                        <FaEdit size={18} />
-                        Edit Profile
+                        <Pencil size={18} aria-hidden="true" /> Edit profile
                     </button>
-
                     {editOpen && (
-                        <form onSubmit={updateUsername} className="w-full md:w-72 rounded-xl border border-primary/20 bg-white dark:bg-cardDark p-4 space-y-3">
+                        <form onSubmit={updateUsername} className="space-y-3 border-t pt-4 border-paper-line dark:border-ink-line">
                             <label htmlFor="profile-username" className="block text-sm font-semibold">Username</label>
                             <input
                                 id="profile-username"
@@ -161,127 +136,65 @@ export default function ProfilePage() {
                                 onChange={(event) => setNewUsername(event.target.value)}
                                 maxLength={32}
                                 required
-                                className="w-full rounded-lg border border-primary/20 bg-transparent px-3 py-2 outline-none focus:border-primary"
+                                className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
                             />
-                            {usernameError && <p role="alert" className="text-xs text-red-500">{usernameError}</p>}
-                            <div className="flex gap-2">
+                            {usernameError && <p role="alert" className="rounded-field p-2 text-sm bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral">{usernameError}</p>}
+                            <div className="flex flex-wrap gap-2">
                                 <button
                                     type="submit"
                                     disabled={savingUsername || !newUsername.trim() || newUsername.trim() === user.username}
-                                    className="flex-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                                    className="flex-1 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                                 >
                                     {savingUsername ? "Saving..." : "Save username"}
                                 </button>
-                                <button type="button" onClick={() => setEditOpen(false)} className="rounded-lg border border-primary/20 px-3 py-2 text-sm">
-                                    Cancel
-                                </button>
+                                <button type="button" onClick={() => setEditOpen(false)} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Cancel</button>
                             </div>
                         </form>
                     )}
-                </div>
-            </section>
+                </aside>
 
-            {createdBounties.length === 0 && participatedCount === 0 && (
-                <section className="rounded-2xl border border-primary/15 bg-white/60 p-6 text-center dark:bg-cardDark/60">
-                    <h3 className="font-semibold">No profile activity yet</h3>
-                    <p className="mt-2 text-sm text-textMutedDark">Create a bounty or submit proof to start building your Pager activity.</p>
-                </section>
-            )}
+                <section aria-labelledby="your-bounties-title" className="min-w-0 space-y-4">
+                    <h2 id="your-bounties-title" className="font-display text-xl font-bold leading-tight">Your bounties</h2>
+                    {createdBounties.length === 0 && participatedCount === 0 && (
+                        <div className="border-t pt-3 border-paper-line dark:border-ink-line">
+                            <h3 className="font-semibold">No profile activity yet</h3>
+                            <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Post a bounty or submit proof to begin.</p>
+                        </div>
+                    )}
 
-            {/* Stats */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <div className="bg-white/70 dark:bg-cardDark/70 border border-primary/20 rounded-2xl p-6 flex justify-between items-center">
-                    <div>
-                        <p className="text-xs uppercase text-textMutedDark mb-1">
-                            Bounties Created
-                        </p>
-                        <p className="text-3xl font-bold">
-                            {createdBounties.length}
-                        </p>
-                    </div>
-
-                    <span className="text-primary text-3xl">
-                        <MdOutlineAssignmentTurnedIn size={46} />
-                    </span>
-                </div>
-
-                <div className="bg-white/70 dark:bg-cardDark/70 border border-primary/20 rounded-2xl p-6 flex justify-between items-center">
-                    <div>
-                        <p className="text-xs uppercase text-textMutedDark mb-1">
-                            Participated (Hunter)
-                        </p>
-                        <p className="text-3xl font-bold">
-                            {participatedCount}
-                        </p>
-                    </div>
-
-                    <span className="text-primary text-3xl">
-                        <FaBolt size={40} />
-                    </span>
-                </div>
-
-            </section>
-
-            {/* Created Bounties */}
-            <section>
-                <h3 className="text-lg font-bold mb-4 text-textMainLight dark:text-textMainDark">
-                    Your Bounties
-                </h3>
-
-                {createdBounties.length === 0 ? (
-                    <p className="text-textMutedDark">No bounties created yet</p>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {createdBounties.map((bounty) => (
-                            <div
-                                key={bounty._id}
-                                className="
-                  bg-white dark:bg-cardDark
-                  border border-primary/10
-                  rounded-2xl
-                  overflow-hidden
-                  hover:border-primary/40
-                  transition
-                "
-                            >
-                                <div className="p-4 space-y-2">
-                                    <p className="font-semibold text-sm">
-                                        {bounty.description}
-                                    </p>
-
-                                    <p className="text-xs text-primary">
-                                        {bounty.reward} USDC
-                                    </p>
-                                </div>
-
-                                <div className="px-4 pb-4">
+                    {createdBounties.length === 0 ? (
+                        <p className="text-sm text-paper-muted dark:text-ink-muted">No bounties created yet.</p>
+                    ) : (
+                        <div className="grid gap-4">
+                            {createdBounties.map((bounty) => (
+                                <article key={bounty._id} className="min-w-0 space-y-3 rounded-panel border p-4 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">
+                                    <h3 className="[overflow-wrap:anywhere] font-display text-xl font-bold leading-tight">{bounty.description}</h3>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-mono text-sm font-semibold tabular-nums text-olive dark:text-lime">{bounty.reward} testnet USDC</span>
+                                        <span className={`inline-flex items-center gap-1.5 rounded-field px-2 py-1 text-sm font-semibold capitalize ${bounty.status === "completed"
+                                            ? "bg-paper-paid text-paper-paid-text dark:bg-ink-paid dark:text-mint"
+                                            : bounty.status === "expired"
+                                                ? "bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral"
+                                                : bounty.status === "refunded"
+                                                    ? "bg-paper-inset dark:bg-ink-inset text-paper-muted dark:text-ink-muted"
+                                                    : "bg-paper-open text-olive dark:bg-ink-open dark:text-lime"}`}>
+                                            {bounty.status === "completed" ? <Check size={16} aria-hidden="true" /> : bounty.status === "expired" ? <Clock3 size={16} aria-hidden="true" /> : bounty.status === "refunded" ? <RotateCcw size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
+                                            {bounty.status === "completed" ? "Completed" : bounty.status}
+                                        </span>
+                                    </div>
+                                    <p className="text-sm text-paper-muted dark:text-ink-muted">Ends <time className="font-mono tabular-nums" dateTime={bounty.deadline}>{new Date(bounty.deadline).toLocaleString()}</time></p>
                                     <MediaViewer
                                         mediaUrl={bounty.mediaUrl}
                                         lat={bounty.location?.lat}
                                         lng={bounty.location?.lng}
                                     />
-                                </div>
-
-                                <div className="px-4 py-3 border-t border-primary/10 flex justify-between text-xs text-textMutedDark">
-                                    <span>
-                                        {bounty.status === "completed"
-                                            ? "Completed"
-                                            : "Active"}
-                                    </span>
-
-                                    <Link
-                                        href={`/bounty/${bounty._id}`}
-                                        className="text-primary hover:underline"
-                                    >
-                                        View
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </section>
+                                    <Link href={`/bounty/${bounty._id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">View bounty</Link>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
         </main>
     );
 }
