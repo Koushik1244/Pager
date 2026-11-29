@@ -5,16 +5,21 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { useUser } from "@/context/UserContext";
-import BountyCard from "./feed/BountyCard";
-import SubmissionCard from "./feed/SubmissionCard";
+import BountyCard, { type SubmissionStatus } from "./feed/BountyCard";
 import HunterSubmissionModal from "./modals/HunterSubmissionModal";
 import { useToast } from "@/components/ui/Toast";
+
+type FeedSubmission = {
+    status: SubmissionStatus;
+    hunterWallet?: string;
+    username?: string;
+};
 
 export default function BountyFeed() {
     const { user } = useUser();
 
     const [bounties, setBounties] = useState<any[]>([]);
-    const [submissionsMap, setSubmissionsMap] = useState<Record<string, any[]>>(
+    const [submissionsMap, setSubmissionsMap] = useState<Record<string, FeedSubmission[]>>(
         {}
     );
     const [loading, setLoading] = useState(true);
@@ -48,7 +53,7 @@ export default function BountyFeed() {
                 })
             );
 
-            const map: Record<string, any[]> = {};
+            const map: Record<string, FeedSubmission[]> = {};
             results.forEach((r) => {
                 map[r.id] = r.subs;
             });
@@ -102,13 +107,25 @@ export default function BountyFeed() {
         );
     }
 
+    const wallet = user?.walletAddress?.toLowerCase();
+    const username = user?.username;
+
     return (
         <div className="grid min-w-0 grid-cols-1 gap-6">
-            {bounties.map((bounty) => (
-                <div key={bounty._id} className="min-w-0 space-y-3">
-                    {/* Bounty */}
+            {bounties.map((bounty) => {
+                const submissions = submissionsMap[bounty._id] ?? [];
+                const mySubmission = submissions.find((submission) =>
+                    wallet && submission.hunterWallet?.toLowerCase() === wallet
+                ) ?? submissions.find((submission) => username && submission.username === username);
+
+                return (
                     <BountyCard
+                        key={bounty._id}
                         bounty={bounty}
+                        submissionCount={submissions.length}
+                        pendingCount={submissions.filter((submission) => submission.status === "pending").length}
+                        mySubmissionStatus={mySubmission?.status}
+                        paidHunterUsername={submissions.find((submission) => submission.status === "approved")?.username}
                         onAccept={(id: string) => {
                             if (!user) {
                                 showToast("Connect your wallet to accept a bounty.", "info");
@@ -117,23 +134,8 @@ export default function BountyFeed() {
                             setSubmitBountyId(id);
                         }}
                     />
-
-                    {/* Submissions */}
-                    {(submissionsMap[bounty._id] ?? []).length === 0 && (
-                        <p className="px-4 text-sm leading-normal text-paper-muted dark:text-ink-muted">
-                            No submissions yet for this bounty.
-                        </p>
-                    )}
-                    {(submissionsMap[bounty._id] ?? []).map((sub: any) => (
-                        <SubmissionCard
-                            key={sub._id}
-                            submission={sub}
-                            bounty={bounty}
-                            onApproved={fetchBounties}
-                        />
-                    ))}
-                </div>
-            ))}
+                );
+            })}
 
             {/* Hunter Submission Modal */}
             <HunterSubmissionModal
