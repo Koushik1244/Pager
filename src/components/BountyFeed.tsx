@@ -71,13 +71,13 @@ export default function BountyFeed() {
         return (
             <div className="grid gap-4" role="status" aria-label="Loading bounty feed">
                 {[0, 1, 2].map((item) => (
-                    <div key={item} className="overflow-hidden rounded-[16px] border border-borderLight bg-cardLight p-4 motion-safe:animate-pulse dark:border-dark-divider dark:bg-cardDark">
+                    <div key={item} className="overflow-hidden rounded-panel border border-paper-line bg-paper-surface p-4 motion-safe:animate-pulse dark:border-ink-line dark:bg-ink-surface">
                         <div className="mb-5 flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-backgroundLight dark:bg-backgroundDark" />
-                            <div className="space-y-2"><div className="h-3 w-28 rounded bg-backgroundLight dark:bg-backgroundDark" /><div className="h-2 w-20 rounded bg-backgroundLight dark:bg-backgroundDark" /></div>
+                            <div className="h-10 w-10 rounded-full bg-paper-inset dark:bg-ink-inset" />
+                            <div className="space-y-2"><div className="h-3 w-28 rounded bg-paper-inset dark:bg-ink-inset" /><div className="h-2 w-20 rounded bg-paper-inset dark:bg-ink-inset" /></div>
                         </div>
-                        <div className="mb-4 h-4 w-3/4 rounded bg-backgroundLight dark:bg-backgroundDark" />
-                        <div className="aspect-video rounded-[12px] bg-backgroundLight dark:bg-backgroundDark" />
+                        <div className="mb-4 h-4 w-3/4 rounded bg-paper-inset dark:bg-ink-inset" />
+                        <div className="aspect-video rounded-control bg-paper-inset dark:bg-ink-inset" />
                     </div>
                 ))}
             </div>
@@ -86,18 +86,18 @@ export default function BountyFeed() {
 
     if (error) {
         return (
-            <div role="alert" className="rounded-[16px] bg-light-error-surface p-4 text-sm leading-normal text-light-error-text dark:bg-dark-error-surface dark:text-dark-error-text">
+            <div role="alert" className="rounded-panel bg-paper-alert p-4 text-sm leading-normal text-paper-alert-text dark:bg-ink-alert dark:text-coral">
                 <p>{error}</p>
-                <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover">Retry</button>
+                <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
             </div>
         );
     }
 
     if (bounties.length === 0) {
         return (
-            <div className="rounded-[16px] border border-borderLight bg-cardLight p-4 text-textMainLight dark:border-dark-divider dark:bg-cardDark dark:text-textMainDark">
-                <h2 className="text-xl font-bold leading-[1.3]">No bounties yet</h2>
-                <p className="mt-2 text-base leading-normal text-light-muted dark:text-dark-muted">New bounties will appear here when they?re posted.</p>
+            <div className="rounded-panel border border-paper-line bg-paper-surface p-4 text-paper-text dark:border-ink-line dark:bg-ink-surface dark:text-ink-text">
+                <h2 className="font-display text-xl font-bold leading-tight">No bounties yet</h2>
+                <p className="mt-2 text-base leading-normal text-paper-muted dark:text-ink-muted">Posted bounties will appear here.</p>
             </div>
         );
     }
@@ -120,7 +120,7 @@ export default function BountyFeed() {
 
                     {/* Submissions */}
                     {(submissionsMap[bounty._id] ?? []).length === 0 && (
-                        <p className="px-4 text-sm leading-normal text-light-muted dark:text-dark-muted">
+                        <p className="px-4 text-sm leading-normal text-paper-muted dark:text-ink-muted">
                             No submissions yet for this bounty.
                         </p>
                     )}

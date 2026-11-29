@@ -6,7 +6,7 @@ import { useState } from "react";
 import { formatTimeAgo } from "@/lib/utils";
 import MediaViewer from "./MediaViewer";
 import { useUser } from "@/context/UserContext";
-import { MapPin, MessageCircle, Share2, ThumbsUp } from "lucide-react";
+import { Check, Circle, Clock3, MapPin, MessageCircle, RotateCcw, Share2, ThumbsUp } from "lucide-react";
 import axios from "axios";
 import { ethers } from "ethers";
 import { ESCROW_ABI, ESCROW_ADDRESS } from "@/lib/contracts";
@@ -159,32 +159,44 @@ export default function BountyCard({ bounty, onAccept }: Props) {
     };
 
     return (
-        <article className="min-w-0 space-y-4 rounded-[16px] border border-borderLight bg-cardLight p-4 text-textMainLight dark:border-dark-divider dark:bg-cardDark dark:text-textMainDark">
+        <article className="min-w-0 space-y-4 rounded-panel border border-paper-line bg-paper-surface p-4 text-paper-text dark:border-ink-line dark:bg-ink-surface dark:text-ink-text">
             <header className="grid min-w-0 grid-cols-1 gap-3">
-                <p className="text-base font-semibold leading-normal [overflow-wrap:anywhere]">{bounty.description}</p>
+                <p className="font-display text-xl font-bold leading-tight [overflow-wrap:anywhere]">{bounty.description}</p>
 
-                <dl className="flex flex-wrap items-start gap-x-6 gap-y-3">
+                <dl className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b pb-3 border-paper-line dark:border-ink-line">
                     <div className="min-w-0">
-                        <dt className="text-sm font-medium text-light-muted dark:text-dark-muted">Reward</dt>
-                        <dd className="break-words text-xl font-bold leading-[1.3] tabular-nums">
-                            {bounty.reward} <span className="text-sm font-semibold">testnet USDC</span>
+                        <dt className="text-sm font-medium text-paper-muted dark:text-ink-muted">Reward</dt>
+                        <dd className="break-words font-mono text-xl font-semibold leading-tight tabular-nums text-olive dark:text-lime">
+                            {bounty.reward} <span className="font-body text-sm font-semibold text-paper-text dark:text-ink-text">testnet USDC</span>
                         </dd>
                     </div>
                     <div className="min-w-0">
-                        <dt className="text-sm font-medium text-light-muted dark:text-dark-muted">Time remaining</dt>
-                        <dd className="break-words text-sm font-semibold tabular-nums">
+                        <dt className="text-sm font-medium text-paper-muted dark:text-ink-muted">Time remaining</dt>
+                        <dd className="break-words font-mono text-sm font-semibold tabular-nums">
                             {isCompleted || isRefunded || hasExpiredStatus ? "Ended" : formatTimeRemaining(bounty.deadline)}
                         </dd>
                     </div>
                     <div className="min-w-0 self-center">
                         <dt className="sr-only">Status</dt>
-                        <dd className={`break-words rounded-full px-2 py-1 text-sm font-semibold ${isCompleted || isRefunded
-                            ? "bg-backgroundLight text-light-muted dark:bg-backgroundDark dark:text-dark-muted"
+                        <dd className={`inline-flex items-center gap-1.5 break-words rounded-field text-sm font-semibold ${isCompleted || isRefunded
+                            ? "p-0"
                             : hasExpiredStatus || isExpired
-                                ? "bg-light-expired-surface text-light-expired-text dark:bg-dark-expired-surface dark:text-dark-expired-text"
-                                : "bg-light-open-surface text-light-open-text dark:bg-dark-open-surface dark:text-dark-open-text"
+                                ? "px-2 py-1 bg-paper-alert text-paper-alert-text dark:bg-ink-alert dark:text-coral"
+                                : "px-2 py-1 bg-paper-open text-olive dark:bg-ink-open dark:text-lime"
                         }`}>
-                            {isCompleted ? "Completed" : isRefunded ? "Refunded" : hasExpiredStatus || isExpired ? "Expired" : "Open"}
+                            {isCompleted ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-field px-2 py-1 bg-paper-paid text-paper-paid-text dark:bg-ink-paid dark:text-mint">
+                                    <Check aria-hidden="true" size={16} /> Completed
+                                </span>
+                            ) : isRefunded ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-field px-2 py-1 bg-paper-inset dark:bg-ink-inset text-paper-muted dark:text-ink-muted">
+                                    <RotateCcw aria-hidden="true" size={16} /> Refunded
+                                </span>
+                            ) : hasExpiredStatus || isExpired ? (
+                                <><Clock3 aria-hidden="true" size={16} /> Expired</>
+                            ) : (
+                                <><Circle aria-hidden="true" size={16} /> Open</>
+                            )}
                         </dd>
                     </div>
                 </dl>
@@ -194,7 +206,7 @@ export default function BountyCard({ bounty, onAccept }: Props) {
                         <button
                             onClick={refund}
                             disabled={refundLoading}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover disabled:cursor-not-allowed disabled:bg-backgroundLight disabled:text-light-muted disabled:hover:bg-backgroundLight dark:disabled:bg-backgroundDark dark:disabled:text-dark-muted dark:disabled:hover:bg-backgroundDark"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-paper-control bg-paper-alert px-4 py-3 text-sm font-semibold text-paper-alert-text dark:border-ink-control dark:bg-ink-alert dark:text-coral focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                         >
                             {refundLoading ? "Refunding..." : "Refund"}
                         </button>
@@ -203,19 +215,19 @@ export default function BountyCard({ bounty, onAccept }: Props) {
                         <button
                             onClick={() => onAccept?.(bounty._id)}
                             disabled={isAcceptDisabled}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover disabled:cursor-not-allowed disabled:bg-backgroundLight disabled:text-light-muted disabled:hover:bg-backgroundLight dark:disabled:bg-backgroundDark dark:disabled:text-dark-muted dark:disabled:hover:bg-backgroundDark"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] disabled:cursor-not-allowed disabled:bg-paper-inset disabled:text-paper-muted dark:disabled:bg-ink-inset dark:disabled:text-ink-muted"
                         >
                             {isAcceptDisabled ? "Submission unavailable" : "Submit proof"}
                         </button>
                     )}
-                    <Link href={`/bounty/${bounty._id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:text-dark-action dark:hover:text-dark-action-hover underline underline-offset-4">
+                    <Link href={`/bounty/${bounty._id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                         View bounty
                     </Link>
                 </div>
             </header>
 
             {bounty.location?.address && (
-                <p className="flex min-w-0 items-start gap-2 text-sm leading-normal text-light-muted dark:text-dark-muted">
+                <p className="flex min-w-0 items-start gap-2 text-sm leading-normal text-paper-muted dark:text-ink-muted">
                     <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0 [overflow-wrap:anywhere]">{bounty.location.address}</span>
                 </p>
@@ -229,29 +241,29 @@ export default function BountyCard({ bounty, onAccept }: Props) {
                 />
             </div>
 
-            <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-borderLight pt-2 dark:border-dark-divider">
-                <div className="flex min-w-0 items-center gap-2 text-sm text-light-muted dark:text-dark-muted">
+            <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-paper-line pt-2 dark:border-ink-line">
+                <div className="flex min-w-0 items-center gap-2 text-sm text-paper-muted dark:text-ink-muted">
                     <img
                         src={`https://i.pravatar.cc/40?u=${bounty.username}`}
                         alt=""
-                        className="size-8 shrink-0 rounded-full object-cover"
+                        className="size-8 shrink-0 rounded-full bg-paper-inset object-cover dark:bg-ink-inset"
                     />
                     <div className="min-w-0 [overflow-wrap:anywhere]">
-                        <p className="font-semibold text-textMainLight dark:text-textMainDark">{bounty.username}</p>
+                        <p className="font-semibold text-paper-text dark:text-ink-text">{bounty.username}</p>
                         <p>{formatTimeAgo(bounty.createdAt)}</p>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1">
-                    <button aria-label="Like bounty" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:text-dark-action dark:hover:text-dark-action-hover">
+                    <button aria-label="Like bounty" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                         <ThumbsUp size={18} aria-hidden="true" />
                         <span>0</span>
                     </button>
-                    <button aria-label="Bounty comments" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:text-dark-action dark:hover:text-dark-action-hover">
+                    <button aria-label="Bounty comments" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                         <MessageCircle size={18} aria-hidden="true" />
                         <span>0</span>
                     </button>
-                    <button onClick={shareBounty} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:text-dark-action dark:hover:text-dark-action-hover">
+                    <button onClick={shareBounty} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                         <Share2 size={18} aria-hidden="true" />
                         Share
                     </button>

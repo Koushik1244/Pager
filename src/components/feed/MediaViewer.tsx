@@ -16,7 +16,7 @@ export default function MediaViewer({ mediaUrl, lat, lng }: Props) {
     const [showMap, setShowMap] = useState(!mediaUrl);
 
     return (
-        <div className="relative aspect-video w-full min-w-0 max-w-full overflow-hidden rounded-[12px] border border-borderLight bg-backgroundLight dark:border-dark-divider dark:bg-backgroundDark">
+        <div className="relative aspect-video w-full min-w-0 max-w-full overflow-hidden rounded-control border border-paper-line bg-paper-inset dark:border-ink-line dark:bg-ink-inset">
             {showMap ? (
                 <MapPreview lat={lat} lng={lng} />
             ) : (
@@ -29,7 +29,7 @@ export default function MediaViewer({ mediaUrl, lat, lng }: Props) {
 
             <button
                 onClick={() => setShowMap(!showMap)}
-                className="absolute right-2 top-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] border border-light-control-border bg-cardLight px-3 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-backgroundLight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:border-dark-control-border dark:bg-cardDark dark:text-dark-action dark:hover:bg-backgroundDark"
+                className="absolute right-2 top-2 bg-paper-surface dark:bg-ink-surface inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control px-4 py-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
             >
                 {showMap ? <ImageIcon size={18} aria-hidden="true" /> : <MapIcon size={18} aria-hidden="true" />}
                 {showMap ? "Show image" : "Show map"}

@@ -37,7 +37,7 @@ export default function MapPreview({ lat, lng }: Props) {
     }, [lat, lng]);
 
     return (
-        <div className="w-full h-full rounded-md overflow-hidden">
+        <div role="region" aria-label="Bounty location map" className="h-full w-full min-w-0 overflow-hidden bg-paper-inset dark:bg-ink-inset [&_.mapboxgl-marker_svg_path:first-of-type]:!fill-olive dark:[&_.mapboxgl-marker_svg_path:first-of-type]:!fill-lime">
             <div ref={mapRef} className="w-full h-full" />
         </div>
     );
