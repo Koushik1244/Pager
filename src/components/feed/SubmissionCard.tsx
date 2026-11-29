@@ -385,6 +385,12 @@ shadow-md
                     </p>
                 )}
 
+                {isPending && (bounty.status === "refunded" || bounty.status === "completed") && (
+                    <p className="px-3 pb-2 text-xs text-textMutedDark">
+                        Bounty closed. This submission was not selected.
+                    </p>
+                )}
+
                 {/* Media */}
                 <div className="min-w-0 max-w-full px-3 pb-3">
                     <MediaViewer
@@ -414,7 +420,7 @@ shadow-md
                     </div>
 
                     {/* Creator Approve */}
-                    {isCreator && isPending && bounty.status !== "completed" && (
+                    {isCreator && isPending && (bounty.status === "open" || bounty.status === "expired") && (
                         <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
                             <button
                                 onClick={reject}
