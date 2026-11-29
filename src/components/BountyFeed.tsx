@@ -69,15 +69,15 @@ export default function BountyFeed() {
 
     if (loading) {
         return (
-            <div className="mx-auto mt-6 max-w-xl space-y-5" aria-label="Loading bounty feed">
+            <div className="grid gap-4" role="status" aria-label="Loading bounty feed">
                 {[0, 1, 2].map((item) => (
-                    <div key={item} className="animate-pulse overflow-hidden rounded-2xl border border-primary/10 bg-cardLight p-5 dark:bg-cardDark">
+                    <div key={item} className="overflow-hidden rounded-[16px] border border-borderLight bg-cardLight p-4 motion-safe:animate-pulse dark:border-dark-divider dark:bg-cardDark">
                         <div className="mb-5 flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-primary/10" />
-                            <div className="space-y-2"><div className="h-3 w-28 rounded bg-primary/10" /><div className="h-2 w-20 rounded bg-primary/10" /></div>
+                            <div className="h-10 w-10 rounded-full bg-backgroundLight dark:bg-backgroundDark" />
+                            <div className="space-y-2"><div className="h-3 w-28 rounded bg-backgroundLight dark:bg-backgroundDark" /><div className="h-2 w-20 rounded bg-backgroundLight dark:bg-backgroundDark" /></div>
                         </div>
-                        <div className="mb-4 h-4 w-3/4 rounded bg-primary/10" />
-                        <div className="h-40 rounded-xl bg-primary/10" />
+                        <div className="mb-4 h-4 w-3/4 rounded bg-backgroundLight dark:bg-backgroundDark" />
+                        <div className="aspect-video rounded-[12px] bg-backgroundLight dark:bg-backgroundDark" />
                     </div>
                 ))}
             </div>
@@ -86,26 +86,26 @@ export default function BountyFeed() {
 
     if (error) {
         return (
-            <div role="alert" className="mx-auto mt-8 max-w-xl rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center">
+            <div role="alert" className="rounded-[16px] bg-light-error-surface p-4 text-sm leading-normal text-light-error-text dark:bg-dark-error-surface dark:text-dark-error-text">
                 <p>{error}</p>
-                <button onClick={() => void fetchBounties()} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">Retry</button>
+                <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:focus-visible:outline-dark-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover">Retry</button>
             </div>
         );
     }
 
     if (bounties.length === 0) {
         return (
-            <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-primary/15 bg-white/60 p-8 text-center dark:bg-cardDark/60">
-                <h2 className="text-lg font-semibold">No bounties yet</h2>
-                <p className="mt-2 text-sm text-textMutedDark">New bounties will appear here when someone posts them.</p>
+            <div className="rounded-[16px] border border-borderLight bg-cardLight p-4 text-textMainLight dark:border-dark-divider dark:bg-cardDark dark:text-textMainDark">
+                <h2 className="text-xl font-bold leading-[1.3]">No bounties yet</h2>
+                <p className="mt-2 text-base leading-normal text-light-muted dark:text-dark-muted">New bounties will appear here when they?re posted.</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-xl mx-auto mt-6 space-y-6">
+        <div className="grid min-w-0 grid-cols-1 gap-6">
             {bounties.map((bounty) => (
-                <div key={bounty._id} className="space-y-3">
+                <div key={bounty._id} className="min-w-0 space-y-3">
                     {/* Bounty */}
                     <BountyCard
                         bounty={bounty}
@@ -120,7 +120,7 @@ export default function BountyFeed() {
 
                     {/* Submissions */}
                     {(submissionsMap[bounty._id] ?? []).length === 0 && (
-                        <p className="rounded-xl border border-primary/10 bg-white/50 px-4 py-3 text-sm text-textMutedDark dark:bg-cardDark/50">
+                        <p className="px-4 text-sm leading-normal text-light-muted dark:text-dark-muted">
                             No submissions yet for this bounty.
                         </p>
                     )}

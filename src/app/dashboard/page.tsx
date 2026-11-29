@@ -11,17 +11,22 @@ export default function DashboardPage() {
   const { user } = useUser();
 
   return (
-    <main className="min-h-screen bg-backgroundLight dark:bg-backgroundDark">
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-primary">Pager dashboard</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight">Local work, ready when you are.</h1>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Browse open bounties or post a verified task for your neighbourhood.</p>
+    <main className="min-h-screen bg-backgroundLight text-textMainLight dark:bg-backgroundDark dark:text-textMainDark">
+      <section className="mx-auto grid w-full max-w-xl grid-cols-1 gap-6 px-4 pb-28 pt-6 sm:px-6 sm:pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-borderLight pb-4 dark:border-dark-divider">
+          <div className="min-w-0">
+            <h1 className="break-words text-[1.75rem] font-bold leading-[1.2] tracking-[-0.02em]">Local bounties</h1>
+            <p className="mt-2 text-base leading-normal text-light-muted dark:text-dark-muted">
+              Find a task and submit proof from the location.
+            </p>
           </div>
-          {user && <button onClick={() => setOpen(true)} className="hidden rounded-full bg-primary px-5 py-3 text-sm font-bold text-white shadow-glow sm:block">Post bounty</button>}
+          {user && <button onClick={() => setOpen(true)} className="hidden min-h-11 min-w-11 items-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover dark:focus-visible:outline-dark-action sm:inline-flex">Post a bounty</button>}
         </div>
-        {!user && <div className="mb-6 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4 text-sm text-gray-600 dark:text-gray-300">Connect a wallet from the top right to accept bounties or post one.</div>}
+        {!user && (
+          <p className="border-b border-borderLight pb-4 text-sm leading-normal text-light-muted dark:border-dark-divider dark:text-dark-muted">
+            Connect your wallet to post a bounty or submit proof.
+          </p>
+        )}
         <BountyFeed />
       </section>
       {user && <FloatingActionButton onClick={() => setOpen(true)} />}
