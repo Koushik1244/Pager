@@ -11,8 +11,7 @@ import { ESCROW_ADDRESS, ESCROW_ABI } from "@/lib/contracts";
 import { formatTimeAgo } from "@/lib/utils";
 import { signAction } from "@/lib/signAction";
 import { useToast } from "@/components/ui/Toast";
-import { HiChatBubbleLeft } from "react-icons/hi2";
-import { AiFillLike } from "react-icons/ai";
+import { CircleCheck, CircleX, Clock3, MessageCircle, ThumbsUp } from "lucide-react";
 
 type Props = {
     submission: any;
@@ -325,164 +324,152 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
 
     return (
         <>
-            <div
-                className="
-relative mt-3 w-full min-w-0 max-w-full md:ml-10 md:w-auto
-before:hidden md:before:block before:absolute before:left-[-14px] before:top-4
-before:w-2 before:h-2 before:rounded-full
-before:bg-primary/40
-
-bg-primary/5
-dark:bg-[linear-gradient(135deg,rgba(134,107,255,0.18),rgba(255,120,180,0.10))]
-
-border border-primary/20
-dark:border-primary/30
-rounded-2xl
-shadow-md
-"           >
-                {/* Header */}
-                <div className="flex min-w-0 items-center justify-between gap-2 p-3">
+            <article className="relative mt-3 w-full min-w-0 max-w-full space-y-4 rounded-[16px] border border-borderLight bg-cardLight p-4 text-textMainLight dark:border-dark-divider dark:bg-cardDark dark:text-textMainDark md:ml-10 md:w-auto">
+                <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">
                         <img
                             src={`https://i.pravatar.cc/40?u=${submission.username}`}
-                            className="h-8 w-8 shrink-0 rounded-full border border-primary/20"
+                            alt=""
+                            className="size-8 shrink-0 rounded-full object-cover"
                         />
-
                         <div className="min-w-0 [overflow-wrap:anywhere]">
-                            <p className="text-xs font-semibold">
-                                {submission.username}
-                            </p>
-
-                            <p className="text-[10px] text-textMutedDark">
+                            <p className="text-sm font-semibold">{submission.username}</p>
+                            <p className="text-sm text-light-muted dark:text-dark-muted">
                                 {new Date(submission.createdAt).toLocaleString()}
                                 {/* {formatTimeAgo(submission.createdAt)} */}
                             </p>
                         </div>
                     </div>
 
+                    {isPending && (
+                        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-backgroundLight px-2 py-1 text-sm font-semibold text-light-muted dark:bg-backgroundDark dark:text-dark-muted">
+                            <Clock3 size={16} aria-hidden="true" />
+                            Pending
+                        </span>
+                    )}
                     {submission.status === "approved" && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-500/20 text-green-500">
+                        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-[#E6F5EC] px-2 py-1 text-sm font-semibold text-[#17613C] dark:bg-[#19352B] dark:text-[#9FE3BB]">
+                            <CircleCheck size={16} aria-hidden="true" />
                             Approved
                         </span>
                     )}
                     {submission.status === "rejected" && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-500">
+                        <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-backgroundLight px-2 py-1 text-sm font-semibold text-light-muted dark:bg-backgroundDark dark:text-dark-muted">
+                            <CircleX size={16} aria-hidden="true" />
                             Not selected
                         </span>
                     )}
-                </div>
+                </header>
 
-                {/* Description */}
                 {submission.description && (
-                    <div className="px-3 pb-2">
-                        <p className="break-words text-xs">{submission.description}</p>
-                    </div>
+                    <p className="text-base leading-normal [overflow-wrap:anywhere]">{submission.description}</p>
                 )}
 
                 {submission.status === "rejected" && (
-                    <p className="px-3 pb-2 text-xs text-textMutedDark">
+                    <p className="text-sm leading-normal text-light-muted dark:text-dark-muted">
                         This submission was not selected for the bounty.
                     </p>
                 )}
 
                 {isPending && (bounty.status === "refunded" || bounty.status === "completed") && (
-                    <p className="px-3 pb-2 text-xs text-textMutedDark">
+                    <p className="text-sm leading-normal text-light-muted dark:text-dark-muted">
                         Bounty closed. This submission was not selected.
                     </p>
                 )}
 
-                {/* Media */}
-                <div className="min-w-0 max-w-full px-3 pb-3">
+                <figure className="min-w-0 max-w-full">
+                    <figcaption className="sr-only">Proof submitted by {submission.username}</figcaption>
                     <MediaViewer
                         mediaUrl={submission.mediaUrl}
                         lat={bounty.location.lat}
                         lng={bounty.location.lng}
                     />
-                </div>
+                </figure>
 
-                {/* Actions */}
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-primary/10 px-3 py-2">
-                    <div className="flex items-center gap-5 text-textMutedDark">
-                        <button className="flex items-center gap-1 hover:text-red-400 active:scale-90 transition">
-                            <span className="text-[20px]">
-                                <AiFillLike size={24} />
-                            </span>
-                            <span className="text-xs font-semibold">0</span>
+                <footer className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t border-borderLight pt-2 dark:border-dark-divider">
+                    <div className="flex items-center gap-1">
+                        <button aria-label="Like submission" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:text-dark-action dark:hover:text-dark-action-hover dark:focus-visible:outline-dark-action">
+                            <ThumbsUp size={18} aria-hidden="true" />
+                            <span>0</span>
                         </button>
-
-                        <button className="flex items-center gap-1 hover:text-primary transition">
-                            <span className="text-[20px]">
-                                <HiChatBubbleLeft size={24} />
-                            </span>
-                            <span className="text-xs font-semibold">0</span>
+                        <button aria-label="Submission comments" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[12px] px-2 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:text-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:text-dark-action dark:hover:text-dark-action-hover dark:focus-visible:outline-dark-action">
+                            <MessageCircle size={18} aria-hidden="true" />
+                            <span>0</span>
                         </button>
-
                     </div>
 
-                    {/* Creator Approve */}
                     {isCreator && isPending && (bounty.status === "open" || bounty.status === "expired") && (
-                        <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
+                        <div className="flex w-full min-w-0 flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row">
                             <button
                                 onClick={reject}
                                 disabled={rejectLoading}
-                                className="
-                                min-h-11 min-w-11 bg-primary text-white text-sm
-                                px-3 py-2 rounded-md
-                                hover:bg-primary/80 transition
-                            "
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] border border-light-control-border bg-cardLight px-4 py-3 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-backgroundLight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action disabled:cursor-not-allowed disabled:bg-backgroundLight disabled:text-light-muted dark:border-dark-control-border dark:bg-cardDark dark:text-dark-action dark:hover:bg-backgroundDark dark:focus-visible:outline-dark-action dark:disabled:bg-backgroundDark dark:disabled:text-dark-muted"
                             >
                                 {rejectLoading ? "Processing..." : "Reject"}
                             </button>
-
                             <button
                                 onClick={() => setConfirmOpen(true)}
-                                className="
-                                min-h-11 min-w-11 bg-primary text-white text-sm
-                                px-3 py-2 rounded-md
-                                hover:bg-primary/80 transition
-                            "
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-sm font-semibold text-light-on-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover dark:focus-visible:outline-dark-action"
                             >
                                 Approve
                             </button>
                         </div>
                     )}
-                </div>
-            </div>
+                </footer>
+            </article>
 
-            {/* Confirmation Modal */}
             {confirmOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                    <div className="glass-modal p-6 w-[320px] space-y-4 text-center">
-                        <h3 className="font-semibold text-textMainLight dark:text-textMainDark">
-                            Release funds to hunter?
-                        </h3>
-
-                        <p className="text-xs text-textMutedDark">
-                            {bounty.reward} USDC will be released.
-                            Platform fee: 2%
-                        </p>
-
-                        {approvalTxHash && (
-                            <a
-                                href={`https://testnet.monadscan.com/tx/${approvalTxHash}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="block text-xs text-primary underline"
-                            >
-                                Transaction: {approvalTxHash}
-                            </a>
-                        )}
-
-                        {syncError && (
-                            <p role="alert" className="text-xs text-red-500">
-                                {syncError}
+                <div className="fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto bg-black/60 p-4">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={`approval-dialog-title-${submission._id}`}
+                        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-[16px] bg-cardLight text-textMainLight shadow-[0_8px_24px_rgba(19,15,35,0.14)] dark:bg-cardDark dark:text-textMainDark"
+                    >
+                        <div className="min-h-0 overflow-y-auto p-6">
+                            <h3 id={`approval-dialog-title-${submission._id}`} className="text-xl font-bold leading-[1.3]">
+                                Release funds to hunter?
+                            </h3>
+                            <p className="mt-3 text-sm leading-normal text-light-muted dark:text-dark-muted [overflow-wrap:anywhere]">
+                                Approving proof from <span className="font-semibold text-textMainLight dark:text-textMainDark">{submission.username}</span> for {bounty.description}.
                             </p>
-                        )}
+                            <dl className="mt-4 divide-y divide-borderLight border-y border-borderLight text-sm dark:divide-dark-divider dark:border-dark-divider">
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3">
+                                    <dt className="text-light-muted dark:text-dark-muted">Reward</dt>
+                                    <dd className="font-semibold tabular-nums [overflow-wrap:anywhere]">{bounty.reward} testnet USDC</dd>
+                                </div>
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3">
+                                    <dt className="text-light-muted dark:text-dark-muted">Hunter share</dt>
+                                    <dd className="font-semibold tabular-nums">98%</dd>
+                                </div>
+                                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3">
+                                    <dt className="text-light-muted dark:text-dark-muted">Platform fee</dt>
+                                    <dd className="font-semibold tabular-nums">2%</dd>
+                                </div>
+                            </dl>
 
-                        <div className="flex gap-3">
+                            {approvalTxHash && (
+                                <a
+                                    href={`https://testnet.monadscan.com/tx/${approvalTxHash}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="mt-3 inline-flex min-h-11 min-w-11 items-center break-all rounded-[12px] text-sm font-semibold text-light-action underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:text-dark-action dark:focus-visible:outline-dark-action"
+                                >
+                                    Transaction: {approvalTxHash}
+                                </a>
+                            )}
+
+                            {syncError && (
+                                <p role="alert" className="mt-3 rounded-[12px] bg-light-error-surface p-3 text-sm leading-normal text-light-error-text [overflow-wrap:anywhere] dark:bg-dark-error-surface dark:text-dark-error-text">
+                                    {syncError}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="flex shrink-0 gap-3 border-t border-borderLight p-4 dark:border-dark-divider">
                             <button
                                 onClick={() => setConfirmOpen(false)}
-                                className="flex-1 py-2 rounded-lg border border-borderLight dark:border-borderDark"
+                                className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[12px] border border-light-control-border bg-cardLight px-4 py-3 text-sm font-semibold text-light-action motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-backgroundLight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action dark:border-dark-control-border dark:bg-cardDark dark:text-dark-action dark:hover:bg-backgroundDark dark:focus-visible:outline-dark-action"
                             >
                                 Cancel
                             </button>
@@ -491,7 +478,7 @@ shadow-md
                                 <button
                                     onClick={retryApprovalSync}
                                     disabled={approvalLabel !== null || syncLoading}
-                                    className="flex-1 py-2 rounded-lg bg-primary text-white shadow-glow disabled:opacity-50"
+                                    className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-center text-sm font-semibold text-light-on-action [overflow-wrap:anywhere] motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action disabled:cursor-not-allowed disabled:bg-backgroundLight disabled:text-light-muted dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover dark:focus-visible:outline-dark-action dark:disabled:bg-backgroundDark dark:disabled:text-dark-muted"
                                 >
                                     {syncLoading ? "Syncing..." : approvalLabel ?? "Retry sync"}
                                 </button>
@@ -499,7 +486,7 @@ shadow-md
                                 <button
                                     onClick={approve}
                                     disabled={approvalLabel !== null || syncLoading}
-                                    className="flex-1 py-2 rounded-lg bg-primary text-white shadow-glow disabled:opacity-50"
+                                    className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-[12px] bg-light-action px-4 py-3 text-center text-sm font-semibold text-light-on-action [overflow-wrap:anywhere] motion-safe:transition-colors motion-safe:duration-[120ms] hover:bg-light-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-action disabled:cursor-not-allowed disabled:bg-backgroundLight disabled:text-light-muted dark:bg-dark-action dark:text-dark-on-action dark:hover:bg-dark-action-hover dark:focus-visible:outline-dark-action dark:disabled:bg-backgroundDark dark:disabled:text-dark-muted"
                                 >
                                     {syncLoading ? "Syncing..." : approvalLabel ?? "Confirm"}
                                 </button>
