@@ -6,7 +6,7 @@ import { useState } from "react";
 import { formatTimeAgo } from "@/lib/utils";
 import MediaViewer from "./MediaViewer";
 import { useUser } from "@/context/UserContext";
-import { Check, Circle, Clock3, MapPin, MessageCircle, RotateCcw, Share2, ThumbsUp } from "lucide-react";
+import { Check, Circle, ClipboardList, Clock3, Files, Inbox, MapPin, MessageCircle, RotateCcw, Share2, ThumbsUp, X } from "lucide-react";
 import axios from "axios";
 import { ethers } from "ethers";
 import { ESCROW_ABI, ESCROW_ADDRESS } from "@/lib/contracts";
@@ -26,9 +26,34 @@ const REFUND_REVERT_MESSAGES = new Map([
     ["Not expired", "This bounty has not expired yet."],
 ]);
 
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
 type Props = {
     bounty: any;
     onAccept?: (bountyId: string) => void;
+    submissionCount?: number;
+    pendingCount?: number;
+    mySubmissionStatus?: SubmissionStatus;
+    paidHunterUsername?: string;
+};
+
+const mutedBadge = "bg-paper-inset text-paper-muted dark:bg-ink-inset dark:text-ink-muted";
+const proofBadges = {
+    pending: {
+        label: "Your proof: Pending",
+        icon: Clock3,
+        style: "bg-paper-info text-paper-info-text dark:bg-ink-info dark:text-aqua",
+    },
+    approved: {
+        label: "Your proof: Approved",
+        icon: Check,
+        style: "bg-paper-paid text-paper-paid-text dark:bg-ink-paid dark:text-mint",
+    },
+    rejected: {
+        label: "Your proof: Not selected",
+        icon: X,
+        style: mutedBadge,
+    },
 };
 
 // Format the deadline for display. Transaction and button guards use their existing checks.
@@ -44,7 +69,14 @@ function formatTimeRemaining(deadline: string | number | null | undefined) {
     return `${minutesLeft}m left`;
 }
 
-export default function BountyCard({ bounty, onAccept }: Props) {
+export default function BountyCard({
+    bounty,
+    onAccept,
+    submissionCount,
+    pendingCount = 0,
+    mySubmissionStatus,
+    paidHunterUsername,
+}: Props) {
     const { user } = useUser();
     const showToast = useToast();
 
@@ -56,6 +88,19 @@ export default function BountyCard({ bounty, onAccept }: Props) {
     const canRefund = isCreator && isExpired && (bounty.status === "open" || hasExpiredStatus);
     const isAcceptDisabled = Boolean(isExpired) || bounty.status !== "open";
     const [refundLoading, setRefundLoading] = useState(false);
+
+    const noSubmissions = submissionCount === 0;
+    const needsReview = isCreator && pendingCount > 0;
+    const ownProofBadge = !isCreator && mySubmissionStatus ? proofBadges[mySubmissionStatus] : undefined;
+    const countLabel = noSubmissions
+        ? "No submissions"
+        : `${submissionCount} ${submissionCount === 1 ? "submission" : "submissions"}`;
+    const badgeLabel = needsReview ? `${pendingCount} to review` : ownProofBadge?.label ?? countLabel;
+    const badgeDescription = needsReview ? `${countLabel}, ${badgeLabel}` : badgeLabel;
+    const BadgeIcon = needsReview ? ClipboardList : ownProofBadge?.icon ?? (noSubmissions ? Inbox : Files);
+    const badgeStyle = needsReview
+        ? "bg-lime text-ink-canvas hover:bg-lime-hover"
+        : ownProofBadge?.style ?? (noSubmissions ? mutedBadge : "bg-paper-inset text-olive dark:bg-ink-inset dark:text-lime");
 
     const shareBounty = async () => {
         const url = `${window.location.origin}/bounty/${bounty._id}`;
@@ -161,7 +206,14 @@ export default function BountyCard({ bounty, onAccept }: Props) {
     return (
         <article className="min-w-0 space-y-4 rounded-panel border border-paper-line bg-paper-surface p-4 text-paper-text dark:border-ink-line dark:bg-ink-surface dark:text-ink-text">
             <header className="grid min-w-0 grid-cols-1 gap-3">
-                <p className="font-display text-xl font-bold leading-tight [overflow-wrap:anywhere]">{bounty.description}</p>
+                <div className="min-w-0">
+                    <p className="font-display text-xl font-bold leading-tight [overflow-wrap:anywhere]">{bounty.description}</p>
+                    {isCompleted && paidHunterUsername && (
+                        <p className="mt-1 text-sm text-paper-muted [overflow-wrap:anywhere] dark:text-ink-muted">
+                            Paid to {paidHunterUsername}
+                        </p>
+                    )}
+                </div>
 
                 <dl className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b pb-3 border-paper-line dark:border-ink-line">
                     <div className="min-w-0">
@@ -199,6 +251,22 @@ export default function BountyCard({ bounty, onAccept }: Props) {
                             )}
                         </dd>
                     </div>
+                    {submissionCount !== undefined && (
+                        <div className="ml-auto min-w-0 self-center">
+                            <dt className="sr-only">Submissions</dt>
+                            <dd>
+                                <Link
+                                    href={`/bounty/${bounty._id}`}
+                                    prefetch={false}
+                                    aria-label={`${badgeDescription}. Open bounty`}
+                                    className={`inline-flex min-h-11 min-w-11 max-w-full items-center gap-2 rounded-control px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms] ${badgeStyle}`}
+                                >
+                                    <BadgeIcon size={16} className="shrink-0" aria-hidden="true" />
+                                    <span className="min-w-0">{badgeLabel}</span>
+                                </Link>
+                            </dd>
+                        </div>
+                    )}
                 </dl>
 
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
