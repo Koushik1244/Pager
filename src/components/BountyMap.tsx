@@ -71,16 +71,27 @@ export default function BountyMap() {
                     : "after:rounded-full after:bg-lime"}
             `;
 
-            const popup = new mapboxgl.Popup({ offset: 20 }).setHTML(`
-                <div class="grid min-w-0 gap-2 p-3 pr-10 font-body text-sm leading-normal text-paper-text dark:text-ink-text">
-                    <p class="font-semibold [overflow-wrap:anywhere]">@${bounty.username}</p>
-                    <p class="[overflow-wrap:anywhere] text-paper-muted dark:text-ink-muted">${bounty.description.slice(0, 80)}...</p>
-                    <p class="font-mono font-semibold tabular-nums text-olive dark:text-lime">${bounty.reward} testnet USDC</p>
-                    <p class="inline-flex items-center gap-1.5 text-paper-muted dark:text-ink-muted">
-                        ${bounty.status === "completed" ? "Completed" : "Bounty location"}
-                    </p>
-                </div>
-            `);
+            const popupContent = document.createElement("div");
+            popupContent.className = "grid min-w-0 gap-2 p-3 pr-10 font-body text-sm leading-normal text-paper-text dark:text-ink-text";
+
+            const username = document.createElement("p");
+            username.className = "font-semibold [overflow-wrap:anywhere]";
+            username.textContent = `@${bounty.username}`;
+
+            const description = document.createElement("p");
+            description.className = "[overflow-wrap:anywhere] text-paper-muted dark:text-ink-muted";
+            description.textContent = `${bounty.description.slice(0, 80)}...`;
+
+            const reward = document.createElement("p");
+            reward.className = "font-mono font-semibold tabular-nums text-olive dark:text-lime";
+            reward.textContent = `${bounty.reward} testnet USDC`;
+
+            const status = document.createElement("p");
+            status.className = "inline-flex items-center gap-1.5 text-paper-muted dark:text-ink-muted";
+            status.textContent = bounty.status === "completed" ? "Completed" : "Bounty location";
+
+            popupContent.append(username, description, reward, status);
+            const popup = new mapboxgl.Popup({ offset: 20 }).setDOMContent(popupContent);
 
             const marker = new mapboxgl.Marker(el)
                 .setLngLat([lng, lat])
