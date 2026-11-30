@@ -15,13 +15,13 @@ type FeedSubmission = {
     username?: string;
 };
 
+type SubmissionsMap = Partial<Record<string, FeedSubmission[]>>;
+
 export default function BountyFeed() {
     const { user } = useUser();
 
     const [bounties, setBounties] = useState<any[]>([]);
-    const [submissionsMap, setSubmissionsMap] = useState<Record<string, FeedSubmission[]>>(
-        {}
-    );
+    const [submissionsMap, setSubmissionsMap] = useState<SubmissionsMap>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const showToast = useToast();
@@ -30,8 +30,10 @@ export default function BountyFeed() {
     const [submitBountyId, setSubmitBountyId] = useState<string | null>(null);
 
     const fetchSubmissions = async (bountyId: string) => {
-        const res = await axios.get(`/api/submission/by-bounty/${bountyId}`);
-        return res.data.submissions;
+        const res = await axios.get<{ submissions: FeedSubmission[] }>(`/api/submission/by-bounty/${bountyId}`);
+        const submissions = res.data?.submissions;
+        if (!Array.isArray(submissions)) throw new Error("Invalid submissions response");
+        return submissions;
     };
 
     // Optimized feed loading
@@ -45,17 +47,20 @@ export default function BountyFeed() {
 
             setBounties(bountiesData);
 
-            // Fetch all submissions in parallel
-            const results = await Promise.all(
+            // A failed submission request should only affect its own badge.
+            const results = await Promise.allSettled(
                 bountiesData.map(async (bounty: any) => {
                     const subs = await fetchSubmissions(bounty._id);
                     return { id: bounty._id, subs };
                 })
             );
 
-            const map: Record<string, FeedSubmission[]> = {};
-            results.forEach((r) => {
-                map[r.id] = r.subs;
+            const map: SubmissionsMap = {};
+            results.forEach((result) => {
+                if (result.status === "fulfilled") {
+                    const { id, subs } = result.value;
+                    map[id] = subs;
+                }
             });
 
             setSubmissionsMap(map);
@@ -89,11 +94,15 @@ export default function BountyFeed() {
         );
     }
 
+    const retryButton = (
+        <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
+    );
+
     if (error) {
         return (
             <div role="alert" className="rounded-panel bg-paper-alert p-4 text-sm leading-normal text-paper-alert-text dark:bg-ink-alert dark:text-coral">
                 <p>{error}</p>
-                <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
+                {retryButton}
             </div>
         );
     }
@@ -112,20 +121,26 @@ export default function BountyFeed() {
 
     return (
         <div className="grid min-w-0 grid-cols-1 gap-6">
+            {bounties.some((bounty) => submissionsMap[bounty._id] === undefined) && (
+                <div role="status" className="rounded-panel bg-paper-alert p-4 text-sm leading-normal text-paper-alert-text dark:bg-ink-alert dark:text-coral">
+                    <p>Some submission details did not load.</p>
+                    {retryButton}
+                </div>
+            )}
             {bounties.map((bounty) => {
-                const submissions = submissionsMap[bounty._id] ?? [];
-                const mySubmission = submissions.find((submission) =>
+                const submissions = submissionsMap[bounty._id];
+                const mySubmission = submissions?.find((submission) =>
                     wallet && submission.hunterWallet?.toLowerCase() === wallet
-                ) ?? submissions.find((submission) => username && submission.username === username);
+                ) ?? submissions?.find((submission) => username && submission.username === username);
 
                 return (
                     <BountyCard
                         key={bounty._id}
                         bounty={bounty}
-                        submissionCount={submissions.length}
-                        pendingCount={submissions.filter((submission) => submission.status === "pending").length}
+                        submissionCount={submissions?.length}
+                        pendingCount={submissions?.filter((submission) => submission.status === "pending").length}
                         mySubmissionStatus={mySubmission?.status}
-                        paidHunterUsername={submissions.find((submission) => submission.status === "approved")?.username}
+                        paidHunterUsername={submissions?.find((submission) => submission.status === "approved")?.username}
                         onAccept={(id: string) => {
                             if (!user) {
                                 showToast("Connect your wallet to accept a bounty.", "info");
