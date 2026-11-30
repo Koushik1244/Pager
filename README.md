@@ -1,83 +1,172 @@
-# Pager – Location‑Based Query & Verification DApp
+# Pager
 
-Pager is a **location‑based bounty network** where anyone can post a crypto reward to verify real‑world events & queries in form of bounties, and local users earn by providing on the ground proof.
+Pager is a location-based bounty app on **Monad testnet**. A creator posts a question or task at a specific location and locks a testnet USDC reward. A hunter visits the location and submits a live photo for the creator to review. Visitors can browse without connecting a wallet.
 
-Think:  
-> “I heard a building collapsed in NYC, is it true? Show me.”  
-> “Is that rockstar actually performing at this venue right now?”  
-> “Is the vadapav guy still at the same corner in Vapi?”
+For example, a creator can ask someone to check the opening hours posted at a market entrance. A hunter goes to the pin, photographs the sign, and submits it from the app.
 
-Remote users post a **bounty + question + location**; locals nearby respond with **text + photos/videos + GPS proof** and get paid in **USDC on Monad testnet** when the bounty creator accepts their answer.
----
+**Pager uses testnet USDC for rewards and testnet MON for transaction fees.** Testnet tokens have no real-world monetary value.
 
-## ✨ Features
+[How it works](#how-it-works) · [Run locally](#run-locally) · [Architecture](#architecture) · [API reference](#api-reference) · [Testing](#testing) · [Roadmap](#roadmap)
 
-- **Location‑based bounties**
-  - Create bounties pinned to a specific GPS location.
-  - Set reward amount (e.g., 5 USDC), deadline, and requirements (photo, video, text report).
-- **Local verifiers (“bounty hunters”)**
-  - See bounties near you on a feed/map.
-  - Walk to the spot, capture evidence, and submit a claim.
-- **On‑chain escrow**
-  - Bounty rewards locked in a smart contract.
-  - Funds released only when the bounty creator accepts a submission.
-- **Proof with GPS + media**
-  - Submissions include GPS location, timestamp, and attached images/videos.
-  - Designed to fight fake/AI‑generated claims by tying them to physical presence concepts similar to existing location‑based verification systems.[web:137]
-- **Social feed experience**
-  - Bounties and completed reports look like posts in a social app.
-  - Cards with author, location, time, media, reactions (likes/comments placeholders).
-- **Wallet‑based identity**
-  - Connect wallet via MetaMask (Monad testnet).
-  - Optional on‑chain username (e.g., `satoshi_pager`).
-- **Theming & UX**
-  - Global **MenuBar** with animated nav, active underlines, wallet pill, and avatar.
-  - **Light/dark mode** toggle (via Tailwind `darkMode: "class"`).
-  - Glassmorphism onboarding modal for username selection.
+## How it works
 
----
+1. **Browse or connect.** The landing page has **Open dashboard** for browsing and **Connect wallet** for taking part. New wallet users choose a Pager username. It is stored in MongoDB alongside their wallet address.
+2. **Post a bounty.** From the dashboard, choose **Post a bounty**, describe the task, set a reward and deadline, and pick a map location. An optional photo can provide context. The deadline defaults to 24 hours. The form also offers 1 hour, 6 hours, 3 days, and 7 days, with buffers on the shortest and longest choices for transaction timing.
+3. **Lock the reward.** The creator authorizes the escrow contract to spend the specified testnet USDC amount, then confirms the bounty creation transaction. The app reads the on-chain bounty ID from the `BountyCreated` event and saves the bounty details through the API.
+4. **Submit proof.** A different wallet opens the bounty and chooses **Submit proof**. The browser checks that the device is within 150 metres of the pin before opening the camera. The hunter takes a live photo, can add notes, and signs the submission. Pager stores the photo URL, capture coordinates, and timestamp with the record.
+5. **Review submissions.** The dashboard shows submission counts or proof status badges. The creator opens the bounty detail page to review the photos and approve or reject a pending submission. Rejecting one proof keeps the reward in escrow and leaves the bounty available for another eligible submission.
+6. **Pay or refund.** Approval pays the hunter 98% of the reward and the platform 2%, subject to rounding in the token's smallest unit. The app syncs the approved submission and rejects other pending submissions for that bounty. If the deadline passes while the bounty is still active, the creator can reclaim the reward with **Refund**.
 
-## 🧱 Tech Stack
+| Bounty state | Meaning |
+| --- | --- |
+| **Open** | Eligible hunters can submit proof before the deadline. |
+| **Expired** | The deadline has passed. If the escrow is still active, the creator can review existing proofs or refund the reward. New proof submissions are closed. |
+| **Completed** | An approval has been synced to Pager. |
+| **Refunded** | The creator reclaimed the reward and the refund has been synced. |
 
-- **Frontend**
-  - Next.js (App Router, TypeScript, React)
-  - Tailwind CSS with custom theme (Plus Jakarta Sans, primary colors, rounded UI)
-  - Material Symbols icons
-- **Blockchain / Web3**
-  - Monad **testnet**
-  - USDC test token (ERC‑20) used for rewards
-  - `ethers.js` for wallet & contract interactions
-- **Backend / API**
-  - Next.js API routes for:
-    - `POST /api/user/connect` – link wallet & create user
-    - `POST /api/user/set-username` – set username
-- **State / Context**
-  - Custom `UserContext` for storing user profile and wallet info
+Submissions move from **Pending** to **Approved** or **Not selected**. An on-chain confirmation and a database update are separate steps. If an approval confirms and the database sync fails, **Retry sync** can use the verified approval transaction without sending another payment.
 
-## 📦 Getting Started (Local Development)
+## Run locally
 
-```bash
-# 1. Clone the repo
+### Prerequisites
+
+- Node.js 22 or 24, npm, and Git
+- A MongoDB connection for profiles, bounties, and submissions
+- A public Mapbox access token for maps and location picking
+- Cloudinary credentials for photo uploads
+- A Monad testnet RPC endpoint for receipt verification
+- A browser wallet and testnet balances for testing wallet actions. Browsing uses the app's read endpoints.
+
+### Install and configure
+
+```sh
 git clone https://github.com/Koushik1244/Pager.git
-cd pager-dapp
+cd Pager
+npm ci
+```
 
-# 2. Install dependencies
-npm install
-# or
-yarn install
+Create `.env.local` in the repository root and replace the placeholders.
 
-# create a file named .env.local
+```dotenv
+MONGODB_URI=<mongodb-connection-string>
 
-MONGODB_URI=
+CLOUDINARY_CLOUD_NAME=<cloudinary-cloud-name>
+CLOUDINARY_API_KEY=<cloudinary-api-key>
+CLOUDINARY_API_SECRET=<cloudinary-api-secret>
 
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+NEXT_PUBLIC_MAPBOX_TOKEN=<public-mapbox-access-token>
+NEXT_PUBLIC_MONAD_RPC=<public-monad-testnet-rpc-url>
+MONAD_RPC=<server-monad-testnet-rpc-url>
+```
 
-NEXT_PUBLIC_MAPBOX_TOKEN=
-NEXT_PUBLIC_MONAD_RPC=https://testnet-rpc.monad.xyz
+| Setting | Where it is used |
+| --- | --- |
+| `MONGODB_URI` | The Next.js server connects to MongoDB and reads or writes app records. |
+| `CLOUDINARY_*` | The upload route authenticates to Cloudinary and returns a photo URL. |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | The browser loads Mapbox maps. |
+| `NEXT_PUBLIC_MONAD_RPC` | The browser supplies an RPC URL when adding Monad testnet to the wallet. |
+| `MONAD_RPC` | The server fetches approval and refund receipts before syncing database records. |
 
-# create a file named .env
+Set **both RPC variables**. The public one is included in the browser bundle, and the server reads `MONAD_RPC` separately. Keep database credentials, the Cloudinary API secret, and any private RPC credentials server-side. Leave `.env*` files out of commits. Browser wallet actions use the connected wallet, so the web app does not require a private key in its environment.
 
-MONAD_RPC=https://testnet-rpc.monad.xyz
-PRIVATE_KEY=
+Start the development server and open `http://localhost:3000`.
+
+```sh
+npm run dev
+```
+
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the PowerShell shims. For proof testing on a phone, use an HTTPS address the phone can reach and allow camera and location access. On the phone, `localhost` points back to the phone.
+
+## Architecture
+
+| Layer | Implementation |
+| --- | --- |
+| Web UI | Next.js App Router, React, TypeScript, Tailwind CSS, and Lucide icons. Desktop app pages have a sidebar, and mobile app pages have bottom tabs. |
+| Web APIs | Next.js route handlers serve app records, verify signed actions, handle uploads, and sync confirmed approvals and refunds. |
+| Database | MongoDB and Mongoose store `User`, `Bounty`, and `Submission` records. A MongoDB bounty ID identifies the app record. Its `onChainId` identifies the escrow record. |
+| Blockchain | ethers v6 connects the browser wallet and server to Monad testnet. `PagerEscrow.sol` locks and distributes testnet USDC. |
+| Maps and photos | Mapbox displays bounty locations and powers the location picker. Cloudinary stores image uploads. |
+
+The app targets chain ID **10143**. The contract defines deadline limits, creator-only resolution, payout, and refund rules. The web app reads the configured public contract addresses from its contract constants. [PagerEscrow.sol](contracts/PagerEscrow.sol) · [Contract addresses](src/lib/contracts.ts)
+
+State-changing app actions such as posting, submitting proof, or syncing a payout use a wallet signature tied to the action, target, and timestamp. The approval and refund routes also check the corresponding escrow receipt and event before updating MongoDB. [Signature verification](src/lib/auth.ts) · [Receipt verification](src/lib/escrowVerification.ts)
+
+### Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page, wallet entry, and live or example bounty previews |
+| `/dashboard` | Bounty feed, submission badges, and bounty creation |
+| `/bounty/[id]` | Bounty details, submitted proof, and creator review actions |
+| `/map` | Map pins and a bounty list |
+| `/search` | Find Pager users by username or wallet |
+| `/profile` | View your activity and edit your username |
+| `/profile/[username]` | Public profile, with lookup by username or wallet address |
+
+The dashboard keeps bounty cards visible when some submission requests fail. It keeps the counts that loaded, hides badges with unavailable data, and offers a retry. [BountyFeed.tsx](src/components/BountyFeed.tsx)
+
+## API reference
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/bounty/all` | List up to 50 recent bounties with their display status. |
+| GET | `/api/bounty/[id]` | Read one bounty by its MongoDB ID. |
+| POST | `/api/bounty/create` | Save a signed bounty record using the ID and deadline obtained during creation. |
+| POST | `/api/bounty/refund` | Verify the creator and refund receipt, then record the refund. |
+| GET | `/api/submission/by-bounty/[bountyId]` | List submissions for a bounty. |
+| POST | `/api/submission/create` | Save signed proof with a photo URL, coordinates, and a capture timestamp. |
+| POST | `/api/submission/approve` | Verify an approval receipt, mark the selected proof approved, reject other pending proofs, and complete the bounty. |
+| POST | `/api/submission/reject` | Record the creator's rejection of a pending proof. |
+| POST | `/api/upload` | Upload an image using the multipart `file` field. |
+| POST | `/api/user/connect` | Load or register a Pager profile for a wallet address. |
+| POST | `/api/user/set-username` | Save a username after verifying the wallet signature. |
+| GET | `/api/user/search?q=...` | Search usernames or match a wallet address. Add `exact=1` for an exact lookup. |
+
+The handlers live in [src/app/api/](src/app/api).
+
+## Testing
+
+### App checks
+
+```sh
+npx tsc --noEmit --incremental false
+npm run lint
+npm run build
+```
+
+Start a successful production build with `npm run start`. The build uses the app's environment settings and fetches the configured Google Fonts.
+
+### Local escrow tests
+
+Hardhat loads `.env` separately from the Next.js `.env.local` file. The configuration reads `MONAD_RPC` and expects a valid `PRIVATE_KEY` for its named testnet network, even when the tests select the local network. Use a disposable development key with no real funds. [hardhat.config.js](hardhat.config.js)
+
+```sh
+npx hardhat test --network hardhat --no-compile test/PagerEscrow.js
+```
+
+The escrow tests deploy a mock ERC-20 and cover locking rewards, deadline limits, payout and fees, rejection, and refunds. They run on an in-process chain using the checked-in artifacts. Omit `--no-compile` to rebuild the artifacts after a contract change. The app already references a deployed testnet escrow, so local development does not require redeployment. [PagerEscrow.js](test/PagerEscrow.js)
+
+### Manual testnet checks
+
+1. Open the dashboard while signed out. Verify that browsing works, posting becomes available after wallet connection, and selecting **Submit proof** while signed out prompts you to connect.
+2. Connect a test wallet, set a username if prompted, and post a bounty. Compare the deadline and reward on the dashboard and detail page.
+3. Open the bounty with a second test wallet on a camera-capable device. Check that the proximity prompt and camera permissions behave as expected. Take and submit a photo, then confirm the hunter's status badge and the creator's review count.
+4. Review the proof as the creator. Confirm the payout in the transaction receipt and check the approved and rejected states after reload. Check **Retry sync** if the receipt succeeded and the app offers it.
+5. Use a separate expired, active bounty to test **Refund**. Check the receipt, returned testnet USDC, and **Refunded** status after reload.
+6. Check landing, dashboard, and the dialogs on a phone and desktop in both themes. Include a bounty with no photo and a failed submission request.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| The wallet connects, but Pager cannot verify an approval or refund | Check that the app server has `MONAD_RPC` pointed at chain ID 10143. In a hosted environment, add it to the server's deployment settings. |
+| The wallet confirmed an approval, but the bounty still shows open | Check the receipt and selected hunter first. If the approval succeeded and the dialog offers **Retry sync**, use that to update the database. |
+| The camera will not open | Check HTTPS or localhost, camera and location permissions, and the distance to the pin. |
+| Maps or photos fail to load | Check `NEXT_PUBLIC_MAPBOX_TOKEN` for maps and the Cloudinary settings for uploads. Restart the dev server after changing environment settings. |
+| The dashboard shows a submission-loading message | The bounty cards loaded, but at least one submission request failed. Use **Retry** to reload the counts. |
+
+## Roadmap
+
+The core testnet workflow and the landing and dashboard redesign are implemented. The roadmap tracks the remaining refund verification, real-device QA, UX polish, and planned AI features. [Build roadmap](pager-roadmap%20.md)
+
+For product decisions and interface conventions, see [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
