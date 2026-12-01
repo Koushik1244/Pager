@@ -1,137 +1,448 @@
 {
   "schemaVersion": 2,
-  "title": "Design System for Pager",
+  "generatedAt": "2026-12-01T07:18:28.561Z",
+  "title": "Design system for Pager",
   "extensions": {
     "colorMeta": {
       "ink-canvas": {
         "role": "neutral",
-        "displayName": "Ink Canvas"
+        "displayName": "Ink Canvas",
+        "tonalRamp": [
+          "oklch(16% 0.0020 258.37)",
+          "oklch(28% 0.0037 258.37)",
+          "oklch(40% 0.0055 258.37)",
+          "oklch(52% 0.0068 258.37)",
+          "oklch(64% 0.0072 258.37)",
+          "oklch(76% 0.0059 258.37)",
+          "oklch(88% 0.0036 258.37)",
+          "oklch(96% 0.0014 258.37)"
+        ]
       },
       "ink-surface": {
         "role": "neutral",
-        "displayName": "Ink Surface"
+        "displayName": "Ink Surface",
+        "tonalRamp": [
+          "oklch(16% 0.0033 254.11)",
+          "oklch(28% 0.0062 254.11)",
+          "oklch(40% 0.0090 254.11)",
+          "oklch(52% 0.0111 254.11)",
+          "oklch(64% 0.0118 254.11)",
+          "oklch(76% 0.0097 254.11)",
+          "oklch(88% 0.0059 254.11)",
+          "oklch(96% 0.0024 254.11)"
+        ]
       },
       "ink-inset": {
         "role": "neutral",
-        "displayName": "Ink Inset"
+        "displayName": "Ink Inset",
+        "tonalRamp": [
+          "oklch(16% 0.0045 252.44)",
+          "oklch(28% 0.0084 252.44)",
+          "oklch(40% 0.0122 252.44)",
+          "oklch(52% 0.0151 252.44)",
+          "oklch(64% 0.0161 252.44)",
+          "oklch(76% 0.0132 252.44)",
+          "oklch(88% 0.0080 252.44)",
+          "oklch(96% 0.0032 252.44)"
+        ]
       },
       "ink-line": {
         "role": "neutral",
-        "displayName": "Ink Line"
+        "displayName": "Ink Line",
+        "tonalRamp": [
+          "oklch(16% 0.0052 254.78)",
+          "oklch(28% 0.0097 254.78)",
+          "oklch(40% 0.0141 254.78)",
+          "oklch(52% 0.0175 254.78)",
+          "oklch(64% 0.0186 254.78)",
+          "oklch(76% 0.0152 254.78)",
+          "oklch(88% 0.0093 254.78)",
+          "oklch(96% 0.0037 254.78)"
+        ]
       },
       "ink-control": {
         "role": "neutral",
-        "displayName": "Ink Control"
+        "displayName": "Ink Control",
+        "tonalRamp": [
+          "oklch(16% 0.0066 248.25)",
+          "oklch(28% 0.0123 248.25)",
+          "oklch(40% 0.0179 248.25)",
+          "oklch(52% 0.0222 248.25)",
+          "oklch(64% 0.0236 248.25)",
+          "oklch(76% 0.0193 248.25)",
+          "oklch(88% 0.0118 248.25)",
+          "oklch(96% 0.0047 248.25)"
+        ]
       },
       "ink-text": {
         "role": "neutral",
-        "displayName": "Ink Text"
+        "displayName": "Ink Text",
+        "tonalRamp": [
+          "oklch(16% 0.0016 239.82)",
+          "oklch(28% 0.0031 239.82)",
+          "oklch(40% 0.0045 239.82)",
+          "oklch(52% 0.0055 239.82)",
+          "oklch(64% 0.0059 239.82)",
+          "oklch(76% 0.0048 239.82)",
+          "oklch(88% 0.0029 239.82)",
+          "oklch(96% 0.0012 239.82)"
+        ]
       },
       "ink-muted": {
         "role": "neutral",
-        "displayName": "Ink Muted"
+        "displayName": "Ink Muted",
+        "tonalRamp": [
+          "oklch(16% 0.0054 250.64)",
+          "oklch(28% 0.0100 250.64)",
+          "oklch(40% 0.0147 250.64)",
+          "oklch(52% 0.0182 250.64)",
+          "oklch(64% 0.0193 250.64)",
+          "oklch(76% 0.0158 250.64)",
+          "oklch(88% 0.0097 250.64)",
+          "oklch(96% 0.0039 250.64)"
+        ]
       },
       "paper-canvas": {
         "role": "neutral",
-        "displayName": "Paper Canvas"
+        "displayName": "Paper Canvas",
+        "tonalRamp": [
+          "oklch(16% 0.0023 91.48)",
+          "oklch(28% 0.0043 91.48)",
+          "oklch(40% 0.0063 91.48)",
+          "oklch(52% 0.0077 91.48)",
+          "oklch(64% 0.0082 91.48)",
+          "oklch(76% 0.0068 91.48)",
+          "oklch(88% 0.0041 91.48)",
+          "oklch(96% 0.0016 91.48)"
+        ]
       },
       "paper-surface": {
         "role": "neutral",
-        "displayName": "Paper Surface"
+        "displayName": "Paper Surface",
+        "tonalRamp": [
+          "oklch(16% 0.0000 0.00)",
+          "oklch(28% 0.0000 0.00)",
+          "oklch(40% 0.0000 0.00)",
+          "oklch(52% 0.0000 0.00)",
+          "oklch(64% 0.0000 0.00)",
+          "oklch(76% 0.0000 0.00)",
+          "oklch(88% 0.0000 0.00)",
+          "oklch(96% 0.0000 0.00)"
+        ]
       },
       "paper-inset": {
         "role": "neutral",
-        "displayName": "Paper Inset"
+        "displayName": "Paper Inset",
+        "tonalRamp": [
+          "oklch(16% 0.0038 92.99)",
+          "oklch(28% 0.0071 92.99)",
+          "oklch(40% 0.0104 92.99)",
+          "oklch(52% 0.0129 92.99)",
+          "oklch(64% 0.0137 92.99)",
+          "oklch(76% 0.0113 92.99)",
+          "oklch(88% 0.0069 92.99)",
+          "oklch(96% 0.0027 92.99)"
+        ]
       },
       "paper-line": {
         "role": "neutral",
-        "displayName": "Paper Line"
+        "displayName": "Paper Line",
+        "tonalRamp": [
+          "oklch(16% 0.0039 93.00)",
+          "oklch(28% 0.0073 93.00)",
+          "oklch(40% 0.0106 93.00)",
+          "oklch(52% 0.0131 93.00)",
+          "oklch(64% 0.0140 93.00)",
+          "oklch(76% 0.0114 93.00)",
+          "oklch(88% 0.0070 93.00)",
+          "oklch(96% 0.0028 93.00)"
+        ]
       },
       "paper-control": {
         "role": "neutral",
-        "displayName": "Paper Control"
+        "displayName": "Paper Control",
+        "tonalRamp": [
+          "oklch(16% 0.0062 126.08)",
+          "oklch(28% 0.0116 126.08)",
+          "oklch(40% 0.0169 126.08)",
+          "oklch(52% 0.0209 126.08)",
+          "oklch(64% 0.0223 126.08)",
+          "oklch(76% 0.0183 126.08)",
+          "oklch(88% 0.0111 126.08)",
+          "oklch(96% 0.0045 126.08)"
+        ]
       },
       "paper-text": {
         "role": "neutral",
-        "displayName": "Paper Text"
+        "displayName": "Paper Text",
+        "tonalRamp": [
+          "oklch(16% 0.0034 145.16)",
+          "oklch(28% 0.0063 145.16)",
+          "oklch(40% 0.0092 145.16)",
+          "oklch(52% 0.0114 145.16)",
+          "oklch(64% 0.0121 145.16)",
+          "oklch(76% 0.0099 145.16)",
+          "oklch(88% 0.0061 145.16)",
+          "oklch(96% 0.0024 145.16)"
+        ]
       },
       "paper-muted": {
         "role": "neutral",
-        "displayName": "Paper Muted"
+        "displayName": "Paper Muted",
+        "tonalRamp": [
+          "oklch(16% 0.0054 139.43)",
+          "oklch(28% 0.0100 139.43)",
+          "oklch(40% 0.0146 139.43)",
+          "oklch(52% 0.0181 139.43)",
+          "oklch(64% 0.0192 139.43)",
+          "oklch(76% 0.0158 139.43)",
+          "oklch(88% 0.0096 139.43)",
+          "oklch(96% 0.0038 139.43)"
+        ]
       },
       "lime": {
         "role": "primary",
-        "displayName": "Lime"
+        "displayName": "Lime",
+        "tonalRamp": [
+          "oklch(16% 0.0558 123.09)",
+          "oklch(28% 0.1037 123.09)",
+          "oklch(40% 0.1515 123.09)",
+          "oklch(52% 0.1874 123.09)",
+          "oklch(64% 0.1994 123.09)",
+          "oklch(76% 0.1635 123.09)",
+          "oklch(88% 0.0997 123.09)",
+          "oklch(96% 0.0399 123.09)"
+        ]
       },
       "lime-hover": {
         "role": "primary",
-        "displayName": "Lime Hover"
+        "displayName": "Lime Hover",
+        "tonalRamp": [
+          "oklch(16% 0.0470 121.30)",
+          "oklch(28% 0.0873 121.30)",
+          "oklch(40% 0.1277 121.30)",
+          "oklch(52% 0.1579 121.30)",
+          "oklch(64% 0.1680 121.30)",
+          "oklch(76% 0.1377 121.30)",
+          "oklch(88% 0.0840 121.30)",
+          "oklch(96% 0.0336 121.30)"
+        ]
       },
       "olive": {
         "role": "primary",
-        "displayName": "Olive"
+        "displayName": "Olive",
+        "tonalRamp": [
+          "oklch(16% 0.0273 127.37)",
+          "oklch(28% 0.0506 127.37)",
+          "oklch(40% 0.0740 127.37)",
+          "oklch(52% 0.0916 127.37)",
+          "oklch(64% 0.0974 127.37)",
+          "oklch(76% 0.0799 127.37)",
+          "oklch(88% 0.0487 127.37)",
+          "oklch(96% 0.0195 127.37)"
+        ]
       },
       "ink-open": {
         "role": "status",
-        "displayName": "Ink Open"
+        "displayName": "Ink Open",
+        "tonalRamp": [
+          "oklch(16% 0.0120 131.07)",
+          "oklch(28% 0.0222 131.07)",
+          "oklch(40% 0.0325 131.07)",
+          "oklch(52% 0.0402 131.07)",
+          "oklch(64% 0.0427 131.07)",
+          "oklch(76% 0.0350 131.07)",
+          "oklch(88% 0.0214 131.07)",
+          "oklch(96% 0.0085 131.07)"
+        ]
       },
       "paper-open": {
         "role": "status",
-        "displayName": "Paper Open"
+        "displayName": "Paper Open",
+        "tonalRamp": [
+          "oklch(16% 0.0155 120.73)",
+          "oklch(28% 0.0288 120.73)",
+          "oklch(40% 0.0420 120.73)",
+          "oklch(52% 0.0520 120.73)",
+          "oklch(64% 0.0553 120.73)",
+          "oklch(76% 0.0453 120.73)",
+          "oklch(88% 0.0276 120.73)",
+          "oklch(96% 0.0111 120.73)"
+        ]
       },
       "coral": {
         "role": "status",
-        "displayName": "Coral"
+        "displayName": "Coral",
+        "tonalRamp": [
+          "oklch(16% 0.0517 30.07)",
+          "oklch(28% 0.0959 30.07)",
+          "oklch(40% 0.1402 30.07)",
+          "oklch(52% 0.1734 30.07)",
+          "oklch(64% 0.1845 30.07)",
+          "oklch(76% 0.1513 30.07)",
+          "oklch(88% 0.0923 30.07)",
+          "oklch(96% 0.0369 30.07)"
+        ]
       },
       "ink-alert": {
         "role": "status",
-        "displayName": "Ink Alert"
+        "displayName": "Ink Alert",
+        "tonalRamp": [
+          "oklch(16% 0.0111 20.11)",
+          "oklch(28% 0.0206 20.11)",
+          "oklch(40% 0.0301 20.11)",
+          "oklch(52% 0.0372 20.11)",
+          "oklch(64% 0.0396 20.11)",
+          "oklch(76% 0.0325 20.11)",
+          "oklch(88% 0.0198 20.11)",
+          "oklch(96% 0.0079 20.11)"
+        ]
       },
       "paper-alert": {
         "role": "status",
-        "displayName": "Paper Alert"
+        "displayName": "Paper Alert",
+        "tonalRamp": [
+          "oklch(16% 0.0067 40.34)",
+          "oklch(28% 0.0124 40.34)",
+          "oklch(40% 0.0182 40.34)",
+          "oklch(52% 0.0225 40.34)",
+          "oklch(64% 0.0239 40.34)",
+          "oklch(76% 0.0196 40.34)",
+          "oklch(88% 0.0119 40.34)",
+          "oklch(96% 0.0048 40.34)"
+        ]
       },
       "paper-alert-text": {
         "role": "status",
-        "displayName": "Paper Alert Text"
+        "displayName": "Paper Alert Text",
+        "tonalRamp": [
+          "oklch(16% 0.0364 30.25)",
+          "oklch(28% 0.0676 30.25)",
+          "oklch(40% 0.0988 30.25)",
+          "oklch(52% 0.1222 30.25)",
+          "oklch(64% 0.1300 30.25)",
+          "oklch(76% 0.1066 30.25)",
+          "oklch(88% 0.0650 30.25)",
+          "oklch(96% 0.0260 30.25)"
+        ]
       },
       "aqua": {
         "role": "status",
-        "displayName": "Aqua"
+        "displayName": "Aqua",
+        "tonalRamp": [
+          "oklch(16% 0.0320 186.56)",
+          "oklch(28% 0.0594 186.56)",
+          "oklch(40% 0.0869 186.56)",
+          "oklch(52% 0.1074 186.56)",
+          "oklch(64% 0.1143 186.56)",
+          "oklch(76% 0.0937 186.56)",
+          "oklch(88% 0.0572 186.56)",
+          "oklch(96% 0.0229 186.56)"
+        ]
       },
       "ink-info": {
         "role": "status",
-        "displayName": "Ink Info"
+        "displayName": "Ink Info",
+        "tonalRamp": [
+          "oklch(16% 0.0093 201.81)",
+          "oklch(28% 0.0172 201.81)",
+          "oklch(40% 0.0252 201.81)",
+          "oklch(52% 0.0311 201.81)",
+          "oklch(64% 0.0331 201.81)",
+          "oklch(76% 0.0271 201.81)",
+          "oklch(88% 0.0165 201.81)",
+          "oklch(96% 0.0066 201.81)"
+        ]
       },
       "paper-info": {
         "role": "status",
-        "displayName": "Paper Info"
+        "displayName": "Paper Info",
+        "tonalRamp": [
+          "oklch(16% 0.0064 179.95)",
+          "oklch(28% 0.0120 179.95)",
+          "oklch(40% 0.0175 179.95)",
+          "oklch(52% 0.0216 179.95)",
+          "oklch(64% 0.0230 179.95)",
+          "oklch(76% 0.0189 179.95)",
+          "oklch(88% 0.0115 179.95)",
+          "oklch(96% 0.0046 179.95)"
+        ]
       },
       "paper-info-text": {
         "role": "status",
-        "displayName": "Paper Info Text"
+        "displayName": "Paper Info Text",
+        "tonalRamp": [
+          "oklch(16% 0.0199 186.96)",
+          "oklch(28% 0.0370 186.96)",
+          "oklch(40% 0.0540 186.96)",
+          "oklch(52% 0.0668 186.96)",
+          "oklch(64% 0.0711 186.96)",
+          "oklch(76% 0.0583 186.96)",
+          "oklch(88% 0.0355 186.96)",
+          "oklch(96% 0.0142 186.96)"
+        ]
       },
       "mint": {
         "role": "status",
-        "displayName": "Mint"
+        "displayName": "Mint",
+        "tonalRamp": [
+          "oklch(16% 0.0228 157.40)",
+          "oklch(28% 0.0424 157.40)",
+          "oklch(40% 0.0620 157.40)",
+          "oklch(52% 0.0766 157.40)",
+          "oklch(64% 0.0815 157.40)",
+          "oklch(76% 0.0668 157.40)",
+          "oklch(88% 0.0408 157.40)",
+          "oklch(96% 0.0163 157.40)"
+        ]
       },
       "ink-paid": {
         "role": "status",
-        "displayName": "Ink Paid"
+        "displayName": "Ink Paid",
+        "tonalRamp": [
+          "oklch(16% 0.0098 164.42)",
+          "oklch(28% 0.0181 164.42)",
+          "oklch(40% 0.0265 164.42)",
+          "oklch(52% 0.0328 164.42)",
+          "oklch(64% 0.0349 164.42)",
+          "oklch(76% 0.0286 164.42)",
+          "oklch(88% 0.0174 164.42)",
+          "oklch(96% 0.0070 164.42)"
+        ]
       },
       "paper-paid": {
         "role": "status",
-        "displayName": "Paper Paid"
+        "displayName": "Paper Paid",
+        "tonalRamp": [
+          "oklch(16% 0.0060 154.12)",
+          "oklch(28% 0.0112 154.12)",
+          "oklch(40% 0.0164 154.12)",
+          "oklch(52% 0.0203 154.12)",
+          "oklch(64% 0.0216 154.12)",
+          "oklch(76% 0.0177 154.12)",
+          "oklch(88% 0.0108 154.12)",
+          "oklch(96% 0.0043 154.12)"
+        ]
       },
       "paper-paid-text": {
         "role": "status",
-        "displayName": "Paper Paid Text"
+        "displayName": "Paper Paid Text",
+        "tonalRamp": [
+          "oklch(16% 0.0183 158.60)",
+          "oklch(28% 0.0341 158.60)",
+          "oklch(40% 0.0498 158.60)",
+          "oklch(52% 0.0616 158.60)",
+          "oklch(64% 0.0655 158.60)",
+          "oklch(76% 0.0537 158.60)",
+          "oklch(88% 0.0328 158.60)",
+          "oklch(96% 0.0131 158.60)"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Landing headline and large non-monetary figures."
+        "purpose": "Headings, the landing headline, and large non-monetary totals."
       },
       "heading": {
         "displayName": "Page heading",
@@ -143,7 +454,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose and form entry."
+        "purpose": "Prose, field entries, controls, and labels."
       },
       "label": {
         "displayName": "Label",
@@ -151,26 +462,26 @@
       },
       "mono": {
         "displayName": "Mono",
-        "purpose": "Testnet rewards, countdowns, addresses, and hashes."
+        "purpose": "Testnet rewards, countdowns, addresses, and transaction hashes. Use tabular numerals."
       }
     },
     "shadows": [
       {
         "name": "overlay",
-        "value": "0 8px 24px rgba(11,13,16,0.18)",
-        "purpose": "Lift dialogs or floating controls above the content."
+        "value": "0 8px 24px rgba(11, 13, 16, 0.18)",
+        "purpose": "Dialogs or floating controls that cover content."
       }
     ],
     "motion": [
       {
         "name": "control",
-        "value": "120ms ease-out",
-        "purpose": "Color and focus feedback."
+        "value": "120ms",
+        "purpose": "Control feedback."
       },
       {
         "name": "dialog",
-        "value": "180ms ease-out",
-        "purpose": "Dialog entrance when reduced motion is off."
+        "value": "180ms",
+        "purpose": "Dialog entry with motion enabled, within the 200 ms limit."
       }
     ],
     "breakpoints": [
@@ -199,7 +510,7 @@
       "refersTo": "button-primary",
       "description": "Lock funds or submit at the end of a flow.",
       "html": "<button type=\"button\" class=\"ds-primary\">Post a bounty</button>",
-      "css": ".ds-primary{min-height:44px;padding:12px 16px;border:0;border-radius:10px;background:#C8F545;color:#0B0D10;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-primary:hover{background:#D8FA70}.ds-primary:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+      "css": ".ds-primary{min-height:44px;padding:12px 16px;border:0;border-radius:10px;background:#C8F545;color:#0B0D10;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-primary:hover{background:#D8FA70}.ds-primary:focus-visible{outline:2px solid #C8F545;outline-offset:2px} @media (prefers-reduced-motion:no-preference){.ds-primary{transition:background-color 120ms}}"
     },
     {
       "name": "Secondary action",
@@ -207,7 +518,7 @@
       "refersTo": "button-secondary",
       "description": "Supporting action in the same flow.",
       "html": "<button type=\"button\" class=\"ds-secondary\">Cancel</button>",
-      "css": ".ds-secondary{min-height:44px;padding:12px 16px;border:1px solid #697581;border-radius:10px;background:#12161B;color:#EDF1F4;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-secondary:hover{background:#1A2027}.ds-secondary:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+      "css": ".ds-secondary{min-height:44px;padding:12px 16px;border:1px solid #697581;border-radius:10px;background:#12161B;color:#EDF1F4;font:600 14px \"Instrument Sans\",Arial,sans-serif}.ds-secondary:hover{background:#1A2027}.ds-secondary:focus-visible{outline:2px solid #C8F545;outline-offset:2px} @media (prefers-reduced-motion:no-preference){.ds-secondary{transition:background-color 120ms}}"
     },
     {
       "name": "Field",
@@ -223,7 +534,7 @@
       "refersTo": "nav-active",
       "description": "Icon and readable text in the rail or tab bar.",
       "html": "<a class=\"ds-nav\" href=\"/dashboard\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg> Dashboard</a>",
-      "css": ".ds-nav{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:#243019;color:#C8F545;font:600 14px \"Instrument Sans\",Arial,sans-serif;text-decoration:none}.ds-nav:hover{text-decoration:underline;text-underline-offset:4px}.ds-nav:focus-visible{outline:2px solid #C8F545;outline-offset:2px}"
+      "css": ".ds-nav{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:#243019;color:#C8F545;font:600 14px \"Instrument Sans\",Arial,sans-serif;text-decoration:none}.ds-nav:hover{text-decoration:underline;text-underline-offset:4px}.ds-nav:focus-visible{outline:2px solid #C8F545;outline-offset:2px} @media (prefers-reduced-motion:no-preference){.ds-nav{transition:background-color 120ms}}"
     },
     {
       "name": "Pending status",
@@ -240,37 +551,17 @@
       "description": "Reward and time are grouped before the next action.",
       "html": "<article class=\"ds-bounty\"><h3>Check the garden entrance</h3><p class=\"ds-reward\">12 testnet USDC</p><p>Open · 2h 30m left</p></article>",
       "css": ".ds-bounty{padding:16px;border:1px solid #303740;border-radius:16px;background:#12161B;color:#EDF1F4;font:400 16px \"Instrument Sans\",Arial,sans-serif}.ds-bounty h3{margin:0 0 8px;font:700 20px \"Bricolage Grotesque\",Arial,sans-serif}.ds-bounty p{margin:4px 0}.ds-reward{color:#C8F545;font-family:\"Geist Mono\",Consolas,monospace;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Dialog",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Named, scrollable dialog with visible actions. It uses a bottom sheet below 1024 px.",
+      "html": "<section class=\"ds-dialog\" role=\"dialog\" aria-labelledby=\"ds-dialog-title\"><header class=\"ds-dialog-header\"><h3 id=\"ds-dialog-title\">Create bounty</h3><button class=\"ds-dialog-close\" type=\"button\">Close</button></header><div class=\"ds-dialog-body\"><p>Add the task, deadline, and location.</p></div><footer class=\"ds-dialog-actions\"><button class=\"ds-dialog-post\" type=\"button\">Post a bounty</button></footer></section>",
+      "css": ".ds-dialog{box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100dvh - 1rem);width:100%;overflow:hidden;border-radius:16px 16px 0 0;background:#12161B;color:#EDF1F4;box-shadow:0 8px 24px rgba(11, 13, 16, 0.18);font:400 16px Instrument Sans, Arial, sans-serif} .ds-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px} .ds-dialog-header h3{margin:0;font:700 20px Bricolage Grotesque, Arial, sans-serif} .ds-dialog-body{overflow-y:auto;overscroll-behavior:contain;padding:0 24px} .ds-dialog-actions{position:sticky;bottom:0;padding:24px;background:#12161B} .ds-dialog-close,.ds-dialog-post{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #697581;border-radius:10px;background:#1A2027;color:#EDF1F4;font:600 14px Instrument Sans, Arial, sans-serif} .ds-dialog-post{border-color:transparent;background:#C8F545;color:#0B0D10} .ds-dialog-post:hover{background:#D8FA70} .ds-dialog-close:focus-visible,.ds-dialog-post:focus-visible{outline:2px solid #C8F545;outline-offset:2px} @media(min-width:1024px){.ds-dialog{width:min(100%, 45rem);border-radius:16px;max-height:calc(100dvh - 3rem)}} @media(prefers-reduced-motion:no-preference){.ds-dialog{animation:ds-dialog-enter 180ms}@keyframes ds-dialog-enter{from{opacity:0}to{opacity:1}}}"
     }
   ],
   "narrative": {
-    "northStar": "Pager in ink, paper, and lime",
-    "overview": "A legible field app for location-based bounties, photo proof, and testnet payouts. Phone layouts prioritize a reachable next action. Desktop layouts add navigation and context beside the work.",
-    "keyCharacteristics": [
-      "Ink and paper themes",
-      "One clear lime action",
-      "Persistent desktop rail",
-      "Single-column touch layouts",
-      "Tabular testnet rewards and countdowns"
-    ],
-    "rules": [
-      {
-        "name": "Read the outcome in one glance",
-        "body": "Keep reward, time, status, and next action together.",
-        "section": "layout"
-      },
-      {
-        "name": "Name each state",
-        "body": "Pair status labels with icons and use the measured theme pairs.",
-        "section": "colors"
-      }
-    ],
-    "dos": [
-      "Use opaque, measured foreground and background pairs.",
-      "Use a named dialog and keep the action visible while content scrolls."
-    ],
-    "donts": [
-      "Avoid gradient text and nested cards.",
-      "Avoid using status color without a label."
-    ]
+    "overview": "Pager should feel precise enough for testnet payments and easy to read outdoors. Use deep ink, warm paper, clear hairlines, and electric lime where someone is about to act. Let task descriptions, maps, and proof photos carry the visual detail.\n\nReaders scan from task to reward, time, status, and next action. Desktop uses its extra width for navigation, review, and relevant context. On a phone, the reading order becomes a single column and each action stays within reach.\n\nPhase 0 defines the target and exposes the tokens. The screen rollout applies them. Existing classes remain available during that migration."
   }
 }
