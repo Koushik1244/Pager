@@ -3,7 +3,14 @@
 Order: Core loop → Landing page & UX → AI features → UI polish
 
 ---
-
+## CURRENT STATE (overrides anything below that conflicts) - updated Dec 1, 2026
+- Working folder: E:\Projects\Pager-hardening (origin github.com/Koushik1244/Pager). Never edit E:\Projects\V5.
+- Current escrow: 0xa8c9D1d2CB862f3C91E3C4cBbA7B8DE0fd5Bf8E9. The address 0x2FA0964EdE9779B93ce111b275e7F492C263FfCe is OLD and abandoned. Do not redeploy and do not change ESCROW_ADDRESS in src/lib/contracts.ts unless a task explicitly says so.
+- Server env requires MONAD_RPC (not only NEXT_PUBLIC_MONAD_RPC). Never commit .env*.
+- Phase 1 is complete and was tested on localhost against the current escrow: create with the deadline select, submit with live camera + GPS, approve (98/2 payout verified), reject (bounty stays open), refund after expiry, and the approve/refund guards against "Inactive". Section 1.5 is resolved: the on-chain approve worked and the DB sync failed because MONAD_RPC was missing; bounty 4 was reconciled with scripts/reconcile-approval.js (local tool, kept untracked).
+- Done since this roadmap was written: wallet-based profile links and exact user lookup, one-click camera with toasts, deadline selector, approval recovery with validated tx hashes, closed-bounty note, submissions badge on cards, MediaViewer empty-src fix, feed resilience, mobile tab bar, and a full UI redesign on task/ui-v2 (docs: PRODUCT.md, DESIGN.md, .impeccable/design.json). Verify merge state with git branch --merged main.
+- Not done: multi-winner bounties (contract v2: reward per hunter, up to 5 hunters, paid as the creator approves), Vercel deploy and phone QA, dialog accessibility markup, create-form inline validation, all of Phase 3 (AI), and the pre-mainnet contract fixes.
+- Rules: do ONE task per prompt. Codex works on a task/<name> branch, runs npx.cmd tsc --noEmit --incremental false and npm.cmd run build, commits only the allowed files, and never pushes or merges. Do not touch contracts/, scripts/ or .env* unless the task says so. Pager is a testnet project and the escrow only ever pays on the creator's approval; AI features are advisory only.
 ## PHASE 1 — CORE FEATURE HARDENING
 
 Goal: the money/escrow loop and basic app flow are bulletproof before anything else is built on top.
