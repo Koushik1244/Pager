@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import axios from "axios";
 import { Check, Circle, Clock3, MapPin, RotateCcw } from "lucide-react";
+import { getBountyCategoryLabel } from "@/lib/bounty-categories";
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN!;
 
@@ -90,7 +91,11 @@ export default function BountyMap() {
             status.className = "inline-flex items-center gap-1.5 text-paper-muted dark:text-ink-muted";
             status.textContent = bounty.status === "completed" ? "Completed" : "Bounty location";
 
-            popupContent.append(username, description, reward, status);
+            const category = document.createElement("span");
+            category.className = "bounty-category";
+            category.textContent = getBountyCategoryLabel(bounty.category);
+
+            popupContent.append(username, description, category, reward, status);
             const popup = new mapboxgl.Popup({ offset: 20 }).setDOMContent(popupContent);
 
             const marker = new mapboxgl.Marker(el)
@@ -159,6 +164,9 @@ export default function BountyMap() {
                                             : "bg-paper-open text-olive dark:bg-ink-open dark:text-lime" }`}>
                                     {bounty.status === "completed" ? <Check size={16} aria-hidden="true" /> : bounty.status === "expired" ? <Clock3 size={16} aria-hidden="true" /> : bounty.status === "refunded" ? <RotateCcw size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}
                                     {bounty.status}
+                                </span>
+                                <span className="bounty-category">
+                                    <span className="sr-only">Category: </span>{getBountyCategoryLabel(bounty.category)}
                                 </span>
                             </div>
                             <p className="text-sm text-paper-muted dark:text-ink-muted">

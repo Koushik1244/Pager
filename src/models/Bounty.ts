@@ -1,4 +1,5 @@
-import mongoose, { Schema, models, model } from "mongoose";
+import { Schema, models, model } from "mongoose";
+import { BOUNTY_CATEGORIES } from "@/lib/bounty-categories";
 
 const BountySchema = new Schema(
     {
@@ -16,6 +17,12 @@ const BountySchema = new Schema(
         description: {
             type: String,
             required: true,
+        },
+
+        category: {
+            type: String,
+            enum: BOUNTY_CATEGORIES,
+            default: "other",
         },
 
         reward: {

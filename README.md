@@ -77,6 +77,14 @@ npm run dev
 
 On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the PowerShell shims. For proof testing on a phone, use an HTTPS address the phone can reach and allow camera and location access. On the phone, `localhost` points back to the phone.
 
+### Bounty categories
+
+New bounties get a category from their description as soon as they are saved. This works without an API key or a model download. Older bounties without a category display **Other**.
+
+To enable model-assisted categorization, start [Ollama](https://docs.ollama.com/) on the app server and pull a local model, for example `ollama pull qwen2.5:0.5b`. Set `OLLAMA_MODEL=qwen2.5:0.5b` in the server environment and restart Pager. The default endpoint is `http://127.0.0.1:11434`. Set `OLLAMA_BASE_URL` if your own Ollama server is at a different address reachable from the app server.
+
+If the built-in rules find no match, Pager saves **Other** and sends up to 2,000 characters of the description to the configured model after responding. A valid category then appears in the feed and on the map on the next load. If the model times out or returns an invalid category, the bounty keeps **Other**. Categories are advisory and have no effect on escrow.
+
 ## Architecture
 
 | Layer | Implementation |
@@ -111,7 +119,7 @@ The dashboard keeps bounty cards visible when some submission requests fail. It 
 | --- | --- | --- |
 | GET | `/api/bounty/all` | List up to 50 recent bounties with their display status. |
 | GET | `/api/bounty/[id]` | Read one bounty by its MongoDB ID. |
-| POST | `/api/bounty/create` | Save a signed bounty record using the ID and deadline obtained during creation. |
+| POST | `/api/bounty/create` | Save a signed bounty record with its initial category using the ID and deadline obtained during creation. |
 | POST | `/api/bounty/refund` | Verify the creator and refund receipt, then record the refund. |
 | GET | `/api/submission/by-bounty/[bountyId]` | List submissions for a bounty. |
 | POST | `/api/submission/create` | Save signed proof with a photo URL, coordinates, and a capture timestamp. |
@@ -131,6 +139,7 @@ The handlers live in [src/app/api/](src/app/api).
 ```sh
 npx tsc --noEmit --incremental false
 npm run lint
+npm run test:categories
 npm run build
 ```
 

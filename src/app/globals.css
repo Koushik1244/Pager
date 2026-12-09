@@ -53,3 +53,7 @@ body {
 .bounty-card:hover {
   @apply border-primary;
 }
+
+.bounty-category {
+  @apply inline-block w-fit max-w-full rounded-field bg-paper-inset px-2 py-1 font-body text-sm font-medium text-paper-muted dark:bg-ink-inset dark:text-ink-muted;
+}

@@ -1,6 +1,8 @@
 //src\app\api\bounty\create\route.ts
 
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { classifyWithOllama, isOllamaConfigured } from "@/lib/ai";
+import { inferBountyCategory } from "@/lib/bounty-categories";
 import { connectDB } from "@/lib/mongodb";
 import Bounty from "@/models/Bounty";
 import User from "@/models/User";
@@ -13,7 +15,8 @@ export async function POST(req: NextRequest) {
         const body = await req.json();
         const { walletAddress, description, reward, lat, lng, address, mediaUrl, onChainId, deadline } = body;
 
-        if (!walletAddress || !description || !reward || !deadline || !onChainId) {
+        if (!walletAddress || !reward || !deadline || !onChainId ||
+            typeof description !== "string" || !description) {
             return NextResponse.json({ error: "Missing fields" }, { status: 400 });
         }
 
@@ -31,16 +34,31 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
 
+        const category = inferBountyCategory(description);
         const bounty = await Bounty.create({
             creator: user._id,
             username: user.username,
             description,
+            category,
             reward,
             deadline: deadlineDate,
             location: { lat, lng, address },
             mediaUrl,
             onChainId,
         });
+
+        if (category === "other" && isOllamaConfigured()) {
+            after(async () => {
+                const refined = await classifyWithOllama(description);
+                if (!refined || refined === category) return;
+
+                try {
+                    await Bounty.updateOne({ _id: bounty._id, category }, { $set: { category: refined } });
+                } catch {
+                    console.error("Could not save the refined bounty category", bounty.id);
+                }
+            });
+        }
 
         return NextResponse.json({ success: true, bounty });
     } catch (error) {

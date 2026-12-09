@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { formatTimeAgo } from "@/lib/utils";
+import { getBountyCategoryLabel } from "@/lib/bounty-categories";
 import MediaViewer from "./MediaViewer";
 import { useUser } from "@/context/UserContext";
 import { Check, Circle, ClipboardList, Clock3, Files, Inbox, MapPin, MessageCircle, RotateCcw, Share2, ThumbsUp, X } from "lucide-react";
@@ -250,6 +251,10 @@ export default function BountyCard({
                                 <><Circle aria-hidden="true" size={16} /> Open</>
                             )}
                         </dd>
+                    </div>
+                    <div className="min-w-0 self-center">
+                        <dt className="sr-only">Category</dt>
+                        <dd className="bounty-category">{getBountyCategoryLabel(bounty.category)}</dd>
                     </div>
                     {submissionCount !== undefined && (
                         <div className="ml-auto min-w-0 self-center">
