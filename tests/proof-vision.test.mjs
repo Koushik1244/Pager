@@ -11,7 +11,7 @@ const observation = { score: 71, observation: "The opening hours are partly read
 
 function configure(t, model = "fixture") {
     for (const [key, value] of Object.entries({
-        OLLAMA_VISION_MODEL: model, OLLAMA_VISION_BASE_URL: "http://127.0.0.1:11434/", CLOUDINARY_CLOUD_NAME: "fixture",
+        AI_VISION_MODEL: model, AI_API_KEY: "fixture-token", AI_BASE_URL: "https://inference.example/v1/", CLOUDINARY_CLOUD_NAME: "fixture",
     })) t.after(restore(key, value));
 }
 
@@ -49,22 +49,27 @@ test("model receives only a bounded description and the normalized photo", async
         if (String(url).startsWith("https://res.cloudinary.com/")) {
             return new Response(jpeg, { headers: { "Content-Type": "image/jpeg" } });
         }
-        assert.equal(url, "http://127.0.0.1:11434/api/chat");
+        assert.equal(String(url), "https://inference.example/v1/chat/completions");
         const body = JSON.parse(options.body);
-        assert.deepEqual(body.messages[1], { role: "user", content: "x".repeat(2000), images: [Buffer.from(jpeg).toString("base64")] });
-        return Response.json({ message: { content: JSON.stringify(observation) } });
+        assert.equal(options.headers.Authorization, "Bearer fixture-token");
+        assert.deepEqual(body.messages[1], { role: "user", content: [
+            { type: "text", text: "x".repeat(2000) },
+            { type: "image_url", image_url: { url: "data:image/jpeg;base64," + Buffer.from(jpeg).toString("base64") } },
+        ] });
+        return Response.json({ choices: [{ message: { content: JSON.stringify(observation) }, finish_reason: "stop" }] });
     });
     assert.equal((await assessProof("x".repeat(3000), proof)).aiMatchScore, 71);
     assert.equal(fetch.mock.callCount(), 2);
 });
 
-test("disabled, cloud-tagged, or unsupported inputs do not fetch photos", async (t) => {
+test("disabled, insecure, or unsupported inputs do not fetch photos", async (t) => {
     configure(t, "");
     const fetch = t.mock.method(globalThis, "fetch", () => assert.fail());
     assert.equal(await assessProof("task", proof), null);
-    process.env.OLLAMA_VISION_MODEL = "fixture:cloud";
+    process.env.AI_VISION_MODEL = "fixture";
+    process.env.AI_BASE_URL = "http://inference.example/v1";
     assert.equal(await assessProof("task", proof), null);
-    process.env.OLLAMA_VISION_MODEL = "fixture";
+    process.env.AI_BASE_URL = "https://inference.example/v1";
     assert.equal(await assessProof("task", "https://example.org/image.png"), null);
     assert.equal(fetch.mock.callCount(), 0);
 });
@@ -81,9 +86,9 @@ test("large, malformed or unavailable responses produce no score or flag", async
         fetch.mock.mockImplementation(invalidPhoto);
         assert.equal(await assessProof("task", proof), null);
     }
-    fetch.mock.mockImplementation(async (url) => String(url).startsWith("https:")
+    fetch.mock.mockImplementation(async (url) => String(url).startsWith("https://res.cloudinary.com/")
         ? new Response(jpeg, { headers: { "Content-Type": "image/jpeg" } })
-        : Response.json({ message: { content: "invalid" } }));
+        : Response.json({ choices: [{ message: { content: "invalid" }, finish_reason: "stop" }] }));
     assert.equal(await assessProof("task", proof), null);
     fetch.mock.mockImplementation(async () => { throw new Error("Connection timed out"); });
     assert.equal(await assessProof("task", proof), null);

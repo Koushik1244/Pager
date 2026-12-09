@@ -1,20 +1,23 @@
 import Submission from "@/models/Submission";
-import { assessProof, proofImageUrl, visionConfigured, type ProofAssessment } from "./proof-vision";
+import { aiConfigured } from "./ai-provider";
+import { assessProof, proofImageUrl, type ProofAssessment } from "./proof-vision";
 
 const leaseMs = 60_000;
-const privateFields = "+aiReviewStatus +aiReviewStartedAt +aiMatchScore +aiReasoning +fraudFlag +fraudReason";
+const privateFields = "+aiReviewOptIn +aiReviewStatus +aiMatchScore +aiReasoning +fraudFlag +fraudReason";
 
 export type ProofReview =
     | { status: "complete"; assessment: ProofAssessment }
-    | { status: "pending" | "unavailable" | "unsupported" | "failed" };
+    | { status: "pending" | "unavailable" | "unsupported" | "not-requested" | "failed" };
 
 /** Claim a single attempt, recover interrupted workers, and protect newer results from stale writes. */
 export async function reviewStoredProof(id: string, description: string, mediaUrl: string): Promise<ProofReview> {
-    const canRun = visionConfigured() && Boolean(proofImageUrl(mediaUrl));
+    const enabled = aiConfigured("vision");
+    const canRun = enabled && Boolean(proofImageUrl(mediaUrl));
     const started = new Date();
     if (canRun) {
         const claim = await Submission.updateOne({
             _id: id,
+            aiReviewOptIn: true,
             aiReviewStatus: { $ne: "complete" },
             $or: [
                 { aiReviewStartedAt: { $exists: false } },
@@ -39,7 +42,8 @@ export async function reviewStoredProof(id: string, description: string, mediaUr
             fraudFlag: row.fraudFlag, fraudReason: row.fraudReason,
         } };
     }
-    if (!visionConfigured()) return { status: "unavailable" };
+    if (!row?.aiReviewOptIn) return { status: "not-requested" };
+    if (!enabled) return { status: "unavailable" };
     if (!canRun) return { status: "unsupported" };
     return { status: row?.aiReviewStatus === "pending" ? "pending" : "failed" };
 }

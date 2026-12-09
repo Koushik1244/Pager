@@ -77,20 +77,29 @@ npm run dev
 
 On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the PowerShell shims. For proof testing on a phone, use an HTTPS address the phone can reach and allow camera and location access. On the phone, `localhost` points back to the phone.
 
-### Bounty categories
+### Hosted AI
 
 New bounties get a category from their description as soon as they are saved. This works without an API key or a model download. Older bounties without a category display **Other**.
 
-To enable model-assisted categorization, start [Ollama](https://docs.ollama.com/) on the app server and pull a local model, for example `ollama pull qwen2.5:0.5b`. Set `OLLAMA_MODEL=qwen2.5:0.5b` in the server environment and restart Pager. The default endpoint is `http://127.0.0.1:11434`. Set `OLLAMA_BASE_URL` if your own Ollama server is at a different address reachable from the app server.
+Set these variables on the app server to use a hosted provider with an OpenAI-compatible Chat Completions endpoint. Choose model IDs available under your provider plan.
 
-If the built-in rules find no match, Pager saves **Other** and sends up to 2,000 characters of the description to the configured model after responding. A valid category then appears in the feed and on the map on the next load. If the model times out or returns an invalid category, the bounty keeps **Other**. Categories are advisory and have no effect on escrow.
+```dotenv
+AI_BASE_URL=https://<provider-host>/v1
+AI_API_KEY=<server-side-api-key>
+AI_TEXT_MODEL=<model-id-for-json-mode>
+AI_VISION_MODEL=<model-id-for-json-mode-and-image-input>
+```
+
+Use the HTTPS API base URL. Pager adds `/chat/completions`. Each model is optional and the API key belongs in server settings. The vision model must accept an inline JPEG in an `image_url` message part.
+
+If the built-in rules find no match, Pager saves **Other**. With hosted text inference enabled, Pager sends up to 2,000 characters of the public bounty description after responding. A valid category appears in the feed and map on the next load. On a timeout, quota error, or invalid response, the bounty keeps **Other**.
 
 ### Recommendations and proof review
 
 - **For You** uses signed wallet access to rank recent bounties by the categories a user submits to or likes. **Nearby** requests location on selection and looks within 25 km. **Recent** is public.
 - Bounty and submission likes are signed and the counts are public.
-- The create form offers local wording suggestions. Set the text model as above to enable optional signed wording review.
-- Set `OLLAMA_VISION_MODEL` to a local model that supports images and structured JSON. `OLLAMA_VISION_BASE_URL` defaults to `http://127.0.0.1:11434`. Pager sends a bounded photo rendition from its own Cloudinary upload folder and the bounty description to the configured server. The creator signs to see the stored match estimate and any visual cues that warrant review. Model observations can be wrong. Approval remains a separate wallet action.
+- The create form offers built-in wording suggestions. Set the text model to enable optional signed review of the draft description.
+- When a hunter opts into AI photo review, Pager sends a bounded photo rendition from its Cloudinary upload folder and the bounty description to the hosted provider. Older submissions and submissions without opt-in can be reviewed manually. The creator signs to see any saved match estimate and visual cues. Model observations can be wrong. Approval remains a separate wallet action.
 
 ### Multi-winner escrow on testnet
 

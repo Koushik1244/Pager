@@ -1,7 +1,8 @@
 //src\app\api\bounty\create\route.ts
 
 import { after, NextRequest, NextResponse } from "next/server";
-import { classifyWithOllama, isOllamaConfigured } from "@/lib/ai";
+import { classifyBounty } from "@/lib/ai";
+import { aiConfigured } from "@/lib/ai-provider";
 import { inferBountyCategory } from "@/lib/bounty-categories";
 import { connectDB } from "@/lib/mongodb";
 import Bounty from "@/models/Bounty";
@@ -80,9 +81,9 @@ export async function POST(req: NextRequest) {
                 { upsert: true, returnDocument: "after", runValidators: true })
             : await Bounty.create(record);
 
-        if (bounty.description === description && category === "other" && isOllamaConfigured()) {
+        if (bounty.description === description && category === "other" && aiConfigured("text")) {
             after(async () => {
-                const refined = await classifyWithOllama(description);
+                const refined = await classifyBounty(description);
                 if (!refined || refined === category) return;
 
                 try {

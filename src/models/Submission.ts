@@ -29,6 +29,7 @@ const SubmissionSchema = new Schema(
             required: true,
         },
 
+        aiReviewOptIn: { type: Boolean, select: false },
         aiReviewStatus: { type: String, enum: ["pending", "complete", "failed"], select: false },
         aiReviewStartedAt: { type: Date, select: false },
         aiMatchScore: { type: Number, min: 0, max: 100, select: false },

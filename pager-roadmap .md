@@ -9,7 +9,7 @@ Order: Core loop → Landing page & UX → AI features → UI polish
 - Server env requires MONAD_RPC (not only NEXT_PUBLIC_MONAD_RPC). Never commit .env*.
 - Phase 1 is complete and was tested on localhost against the current escrow: create with the deadline select, submit with live camera + GPS, approve (98/2 payout verified), reject (bounty stays open), refund after expiry, and the approve/refund guards against "Inactive". Section 1.5 is resolved: the on-chain approve worked and the DB sync failed because MONAD_RPC was missing; bounty 4 was reconciled with scripts/reconcile-approval.js (local tool, kept untracked).
 - Done since this roadmap was written: wallet-based profile links and exact user lookup, one-click camera with toasts, deadline selector, approval recovery with validated tx hashes, closed-bounty note, submissions badge on cards, MediaViewer empty-src fix, feed resilience, mobile tab bar, and a full UI redesign on task/ui-v2 (docs: PRODUCT.md, DESIGN.md, .impeccable/design.json). Verify merge state with git branch --merged main.
-- Phase 3.1 adds categories to new bounties, with optional local Ollama refinement. Phase 3.2 recommendations are next.
+- AI categorization, wording suggestions, and optional proof reviews use a configurable hosted provider.
 - The AI branch implements the four roadmap phases in code. Multi-winner escrow is opt-in and was exercised on a disposable local chain.
 - Vercel deployment, a fresh refund against the deployed Monad testnet contract, and camera/GPS QA on a physical phone are release checks outside the local verification run. Mainnet deployment is outside the testnet product scope.
 - Pager stays on testnet. The creator explicitly approves every payout. AI features provide advice for the creator to review.
@@ -92,9 +92,9 @@ Goal: someone who has never seen the app can land on it, understand what it is, 
 Goal: layer in intelligence on a stable core. Build in this order — each step unlocks the next.
 
 ### 3.1 Foundation: bounty categorization
-- [x] Add a server-side Ollama client in `src/lib/ai.ts` for optional, key-free local inference.
+- [x] Add optional hosted text inference and built-in rules for key-free categorization.
 - [x] Store one category per bounty (food | event | safety | lost-found | price-check | nightlife | other).
-- [x] Assign an initial category in `/api/bounty/create`. When the rules find no match, let the configured Ollama model refine it after the response.
+- [x] Assign an initial category in `/api/bounty/create`. When the rules find no match, let the configured hosted model refine it after the response.
 - [x] Display categories in the bounty feed, map list, and map pin popups. Older records display Other.
 
 ### 3.2 Recommendation feed
@@ -102,14 +102,14 @@ Goal: layer in intelligence on a stable core. Build in this order — each step 
 - [x] Add signed For You ranking with category interests and recency, Nearby within 25 km with location permission, and Recent.
 
 ### 3.3 Proof review
-- [x] Use an optional local Ollama vision model to compare a supported Pager photo with its bounty description.
+- [x] Use optional hosted vision inference to compare a supported Pager photo with its bounty description when the hunter opts in.
 - [x] Save an advisory match estimate and visible observations after submission and make the review available through the signed creator-only endpoint.
 
 ### 3.4 Suspicious image signals
 - [x] Surface possible screen interfaces, editing overlays, and repeated regions in the creator's private review. Keep payout decisions with the creator.
 
 ### 3.5 Bounty quality check
-- [x] Offer wording suggestions in the bounty form and an optional signed Ollama review before starting a wallet transaction.
+- [x] Offer wording suggestions in the bounty form and an optional signed hosted review before starting a wallet transaction.
 
 ### 3.6 Likes
 - [x] Persist signed bounty and submission likes, show counts, and use active likes in the recommendation feed.

@@ -1,9 +1,10 @@
 import { id } from "ethers";
-import { isOllamaConfigured, reviewBountyQuality } from "@/lib/ai";
+import { reviewBountyQuality } from "@/lib/ai";
+import { aiConfigured } from "@/lib/ai-provider";
 import { verifyWalletSignature, WalletSignatureError } from "@/lib/auth";
 
 export function GET() {
-    return Response.json({ enabled: isOllamaConfigured() });
+    return Response.json({ enabled: aiConfigured("text") }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {

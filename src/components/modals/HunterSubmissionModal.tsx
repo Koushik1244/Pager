@@ -31,6 +31,8 @@ export default function HunterSubmissionModal({
     const [description, setDescription] = useState("");
     const [imageUrl, setImageUrl] = useState("");
     const [loading, setLoading] = useState(false);
+    const [visionEnabled, setVisionEnabled] = useState(false);
+    const [aiReviewOptIn, setAiReviewOptIn] = useState(false);
     const [captureLocation, setCaptureLocation] = useState<{ lat: number; lng: number } | null>(null);
     const [capturedAt, setCapturedAt] = useState<number | null>(null);
     const [locationMessage, setLocationMessage] = useState("Check your location before opening the camera.");
@@ -40,9 +42,25 @@ export default function HunterSubmissionModal({
             setImageUrl("");
             setCaptureLocation(null);
             setCapturedAt(null);
+            setAiReviewOptIn(false);
             setLocationMessage("Check your location before opening the camera.");
         }
     }, [open, bountyId]);
+
+    useEffect(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        fetch("/api/ai/verify-submission", { signal: controller.signal })
+            .then(response => response.ok ? response.json() : null)
+            .then(data => setVisionEnabled(data?.enabled === true))
+            .catch(() => {});
+        return () => controller.abort();
+    }, [open]);
+
+    const close = () => {
+        setAiReviewOptIn(false);
+        onClose();
+    };
 
     const verifyLocationBeforeCapture = async () => {
         const bountyLat = Number(bounty?.location?.lat);
@@ -112,6 +130,7 @@ export default function HunterSubmissionModal({
                 captureLat: captureLocation.lat,
                 captureLng: captureLocation.lng,
                 capturedAt,
+                aiReviewOptIn: visionEnabled && aiReviewOptIn,
             });
 
             setDescription("");
@@ -119,7 +138,7 @@ export default function HunterSubmissionModal({
             setCaptureLocation(null);
             setCapturedAt(null);
             onSubmitted?.();
-            onClose();
+            close();
 
         } catch (err) {
             console.error(err);
@@ -133,7 +152,7 @@ export default function HunterSubmissionModal({
     };
 
     return (
-        <GlassModal titleId="submit-proof-title" open={open} onClose={onClose} maxWidth="lg:max-w-md">
+        <GlassModal titleId="submit-proof-title" open={open} onClose={close} maxWidth="lg:max-w-md">
             <section
                 className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]"
             >
@@ -144,7 +163,7 @@ export default function HunterSubmissionModal({
                     </div>
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={close}
                         aria-label="Close submit proof dialog"
                         className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-paper-control p-2 text-sm font-semibold hover:bg-paper-inset dark:border-ink-control dark:hover:bg-ink-inset text-paper-text dark:text-ink-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]"
                     >
@@ -189,6 +208,19 @@ export default function HunterSubmissionModal({
                             className="min-h-12 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 py-2 text-base text-paper-text placeholder:text-paper-muted dark:border-ink-control dark:bg-ink-inset dark:text-ink-text dark:placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime"
                         />
                     </div>
+                    {visionEnabled && (
+                        <label className="flex cursor-pointer items-start gap-3 rounded-field py-2 text-sm">
+                            <input type="checkbox" checked={aiReviewOptIn}
+                                onChange={event => setAiReviewOptIn(event.target.checked)}
+                                className="mt-1 size-4 shrink-0 accent-olive dark:accent-lime" />
+                            <span>
+                                <span className="block font-semibold">Allow AI photo review</span>
+                                <span className="text-paper-muted dark:text-ink-muted">
+                                    Pager sends this photo and the bounty description to its hosted AI provider. The creator can review the result.
+                                </span>
+                            </span>
+                        </label>
+                    )}
                 </div>
 
                 <footer className="sticky bottom-0 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 border-paper-line dark:border-ink-line bg-paper-surface dark:bg-ink-surface">

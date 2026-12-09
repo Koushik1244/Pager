@@ -1,5 +1,6 @@
 import { isObjectIdOrHexString } from "mongoose";
 import { NextResponse } from "next/server";
+import { aiConfigured } from "@/lib/ai-provider";
 import { verifyWalletSignature, WalletSignatureError } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { reviewStoredProof } from "@/lib/submission-review";
@@ -8,6 +9,10 @@ import Submission from "@/models/Submission";
 import User from "@/models/User";
 
 export const maxDuration = 60;
+
+export function GET() {
+    return NextResponse.json({ enabled: aiConfigured("vision") }, { headers: { "Cache-Control": "no-store" } });
+}
 
 export async function POST(request: Request) {
     try {

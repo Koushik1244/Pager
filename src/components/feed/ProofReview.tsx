@@ -7,6 +7,7 @@ import type { ProofReview as Review } from "@/lib/submission-review";
 const statusText = {
     pending: "The photo is being reviewed. Check again in a moment.",
     unavailable: "A vision model is unavailable. You can still review the photo yourself.",
+    "not-requested": "This proof is available for manual review.",
     unsupported: "This photo format or source is unavailable for model review.",
     failed: "The model could not assess this photo. You can try again in a minute.",
 };
@@ -36,7 +37,7 @@ export default function ProofReview({ submissionId }: { submissionId: string }) 
 
     return (
         <section aria-label="Advisory photo review" className="space-y-2 border-t border-paper-line pt-2 text-sm dark:border-ink-line">
-            {review?.status !== "complete" && (
+            {review?.status !== "complete" && review?.status !== "not-requested" && (
                 <button type="button" onClick={load} disabled={busy}
                     className="min-h-11 rounded-control px-2 font-semibold text-olive hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 dark:text-lime">
                     {busy ? "Opening photo review…" : review ? "Check photo review again" : "View private photo review"}

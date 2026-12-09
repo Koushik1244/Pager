@@ -1,4 +1,4 @@
-import { env } from "node:process";
+import { requestAiJson } from "./ai-provider";
 import { localQualityHints, QUALITY_HINTS, type QualityHint } from "./bounty-draft";
 import {
     BOUNTY_CATEGORIES,
@@ -25,48 +25,12 @@ Examples:
 "What color is the sign?" => {"category":"other"}
 Choose other if none fit.`;
 
-export function isOllamaConfigured(): boolean {
-    return Boolean(env.OLLAMA_MODEL?.trim());
-}
-
 async function requestTextReview(description: string, prompt: string, format: object): Promise<unknown> {
-    const model = env.OLLAMA_MODEL?.trim();
     const text = description.slice(0, BOUNTY_CLASSIFICATION_TEXT_LIMIT).trim();
-    if (!model || !text) return null;
-
-    const baseUrl = env.OLLAMA_BASE_URL?.trim() || "http://127.0.0.1:11434";
-    try {
-        const response = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/chat`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            cache: "no-store",
-            redirect: "error",
-            signal: AbortSignal.timeout(15_000),
-            body: JSON.stringify({
-                model,
-                stream: false,
-                format,
-                options: { temperature: 0, num_predict: 64 },
-                messages: [
-                    { role: "system", content: prompt },
-                    { role: "user", content: text },
-                ],
-            }),
-        });
-        if (!response.ok) return null;
-
-        const reply = await response.json();
-        const content = reply?.message?.content;
-        if (typeof content !== "string") return null;
-
-        return JSON.parse(content);
-    } catch {
-        // Provider outages, timeouts and malformed replies keep the saved local category.
-        return null;
-    }
+    return text ? requestAiJson("text", prompt, format, text) : null;
 }
 
-export async function classifyWithOllama(description: string): Promise<BountyCategory | null> {
+export async function classifyBounty(description: string): Promise<BountyCategory | null> {
     const result = await requestTextReview(description, categorizationPrompt, categorySchema);
     if (typeof result !== "object" || result === null || !("category" in result)) return null;
     return Object.keys(result).length === 1 && isBountyCategory(result.category) ? result.category : null;
