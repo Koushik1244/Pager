@@ -1,62 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import ModalPortal from "@/components/ModalPortal";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { ToastViewport } from "./Toast";
 
 type Props = {
-    children: React.ReactNode;
-    open: boolean;  // ✅ ADD THIS
+    children: ReactNode;
+    open: boolean;
+    titleId: string;
     onClose?: () => void;
     maxWidth?: string;
 };
 
-export default function GlassModal({
-    children,
-    open,
-    onClose,
-    maxWidth = "max-w-md",
-}: Props) {
-    const [mounted, setMounted] = useState(false);
-
-    // Handle mount/unmount + scroll lock
-    useEffect(() => {
-        if (typeof window === "undefined") return;
-
-        if (open) {
-            setMounted(true);
-            document.body.style.overflow = "hidden";
-        } else {
-            const t = setTimeout(() => setMounted(false), 250);
-            document.body.style.overflow = "auto";
-            return () => clearTimeout(t);
-        }
+export default function GlassModal({ children, open, titleId, onClose, maxWidth = "max-w-md" }: Props) {
+    const ref = useRef<HTMLDialogElement>(null);
+    useLayoutEffect(() => {
+        const dialog = ref.current;
+        if (!open || !dialog) return;
+        const opener = document.activeElement;
+        dialog.showModal();
+        return () => {
+            dialog.close();
+            if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+        };
     }, [open]);
 
-    if (!mounted) return null;
-
+    if (!open) return null;
     return (
-        <ModalPortal>
-            <div className="fixed inset-0 z-[9999] flex items-end justify-center lg:items-center lg:p-6">
-                {/* Overlay */}
-                <div
-                    onClick={onClose}
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-ink-canvas/70"
-                />
-
-                {/* Modal */}
-                <div
-                    className={`
-            relative max-h-[calc(100dvh-1rem)] w-full min-w-0 overflow-y-auto overscroll-contain rounded-t-panel text-paper-text shadow-overlay dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel
-            max-lg:!max-w-none ${maxWidth}
-            bg-paper-surface dark:bg-ink-surface
-            motion-safe:transition-opacity motion-safe:duration-[180ms]
-            ${open ? "opacity-100" : "opacity-0"}
-          `}
-                >
-                    {children}
-                </div>
-            </div>
-        </ModalPortal>
+        <dialog ref={ref} aria-labelledby={titleId}
+            onCancel={event => { event.preventDefault(); onClose?.(); }}
+            onClick={event => {
+                if (event.target !== ref.current) return;
+                const bounds = event.currentTarget.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                    event.clientY < bounds.top || event.clientY > bounds.bottom) onClose?.();
+            }}
+            className={`pager-dialog m-0 mt-auto w-full max-w-none overflow-hidden rounded-t-panel bg-paper-surface p-0 text-paper-text shadow-overlay backdrop:bg-ink-canvas/70 dark:bg-ink-surface dark:text-ink-text lg:m-auto lg:rounded-panel ${maxWidth}`}>
+            {children}
+            <ToastViewport />
+        </dialog>
     );
 }

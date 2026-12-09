@@ -9,7 +9,8 @@ tsNode.register({
 });
 const load = createRequire(import.meta.url);
 const { BOUNTY_CATEGORIES, getBountyCategoryLabel, inferBountyCategory } = load("../src/lib/bounty-categories.ts");
-const { classifyWithOllama } = load("../src/lib/ai.ts");
+const { classifyWithOllama, reviewBountyQuality } = load("../src/lib/ai.ts");
+const { validateBountyDraft } = load("../src/lib/bounty-draft.ts");
 
 test("the local classifier covers every category and prioritizes the task over the venue", () => {
     const examples = [
@@ -89,4 +90,27 @@ test("failed requests and malformed model responses preserve the fallback", asyn
         assert.equal(await classifyWithOllama("Check the queue"), null);
     }
     assert.equal(fetch.mock.callCount(), replies.length);
+});
+
+test("draft validation accepts zero coordinates and six-decimal rewards", () => {
+    assert.deepEqual(validateBountyDraft("Check the posted opening hours", ".000001", 0, 0), {});
+    const errors = validateBountyDraft("   ", "0.0000001", 91, null);
+    assert.deepEqual(Object.keys(errors), ["description", "reward", "location"]);
+    assert.ok(validateBountyDraft("Check the board", "1e3", 1, 1).reward);
+});
+
+test("the optional wording review falls back to local suggestions for unknown hints", async (t) => {
+    configureProvider(t, "fixture-model");
+    const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({
+        message: { content: '{"hints":["invented-note"]}' },
+    }));
+    assert.deepEqual(await reviewBountyQuality("Check the line"), {
+        reviewed: false, hints: ["subject", "observation", "timing"],
+    });
+    fetch.mock.mockImplementation(async () => Response.json({
+        message: { content: '{"hints":["timing","timing"]}' },
+    }));
+    assert.deepEqual(await reviewBountyQuality("Check the line"), {
+        reviewed: true, hints: ["subject", "observation", "timing"],
+    });
 });

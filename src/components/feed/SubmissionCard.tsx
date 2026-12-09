@@ -2,29 +2,26 @@
 
 "use client";
 
+import GlassModal from "@/components/ui/GlassModal";
+
 import { useState } from "react";
 import MediaViewer from "./MediaViewer";
+import ProofReview from "./ProofReview";
 import { useUser } from "@/context/UserContext";
 import axios from "axios";
 import { ethers } from "ethers";
-import { ESCROW_ADDRESS, ESCROW_ABI } from "@/lib/contracts";
+import { getBountyEscrow } from "@/lib/contracts";
 import { formatTimeAgo } from "@/lib/utils";
 import { signAction } from "@/lib/signAction";
 import { useToast } from "@/components/ui/Toast";
-import { CircleCheck, CircleX, Clock3, MessageCircle, ThumbsUp } from "lucide-react";
+import { CircleCheck, CircleX, Clock3, MessageCircle } from "lucide-react";
+import LikeButton from "./LikeButton";
 
 type Props = {
     submission: any;
     bounty: any;
     onApproved?: () => void;
 };
-
-const APPROVAL_ABI = [
-    ...ESCROW_ABI,
-    "function bounties(uint256) view returns (address creator, uint256 amount, bool active, uint256 deadline)",
-    "event BountyApproved(uint256 indexed bountyId, address indexed hunter, uint256 amount)",
-];
-const approvalInterface = new ethers.Interface(APPROVAL_ABI);
 
 export default function SubmissionCard({ submission, bounty, onApproved }: Props) {
     const { user } = useUser();
@@ -37,6 +34,8 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
     const [rejectLoading, setRejectLoading] = useState(false);
     const [approvalTxHash, setApprovalTxHash] = useState<string | null>(null);
     const approvalStorageKey = `pager:approval:${submission._id}`;
+    const deployment = getBountyEscrow(bounty);
+    const proofArgs = bounty.escrowVersion === 2 ? [`0x${submission._id}`] : [];
 
     const isCreator = user?.username === bounty.username;
     const isPending = submission.status === "pending";
@@ -113,12 +112,13 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
     const isMatchingApprovalReceipt = (receipt: ethers.TransactionReceipt | null) => {
         if (receipt?.status !== 1) return false;
 
-        const topics = approvalInterface.encodeFilterTopics("BountyApproved", [
+        const topics = new ethers.Interface(deployment.abi).encodeFilterTopics("BountyApproved", [
             bounty.onChainId,
             submission.hunterWallet.toLowerCase(),
+            ...proofArgs,
         ]);
         return receipt.logs.some((log) =>
-            log.address.toLowerCase() === ESCROW_ADDRESS.toLowerCase() &&
+            log.address.toLowerCase() === deployment.address.toLowerCase() &&
             topics.every((topic, index) => topic === log.topics[index]?.toLowerCase())
         );
     };
@@ -146,7 +146,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
 
         try {
             const latestBlock = await provider.getBlockNumber();
-            const filter = escrow.filters.BountyApproved(bounty.onChainId, submission.hunterWallet.toLowerCase());
+            const filter = escrow.filters.BountyApproved(bounty.onChainId, submission.hunterWallet.toLowerCase(), ...proofArgs);
             for (const range of [90_000, 10_000, 1_000]) {
                 try {
                     const logs = await escrow.queryFilter(filter, Math.max(0, latestBlock - range));
@@ -175,7 +175,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
             const provider = await ensureMonadTestnet();
             if (!provider) return;
             const signer = await provider.getSigner();
-            const escrow = new ethers.Contract(ESCROW_ADDRESS, APPROVAL_ABI, signer);
+            const escrow = new ethers.Contract(deployment.address, deployment.abi, signer);
             const txHash = await recoverApprovalHash(escrow, provider);
             if (!txHash) {
                 showToast("Could not verify an on-chain approval for this hunter. Try again.", "error");
@@ -223,8 +223,8 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
             const signer = await provider.getSigner();
 
             const escrow = new ethers.Contract(
-                ESCROW_ADDRESS,
-                APPROVAL_ABI,
+                deployment.address,
+                deployment.abi,
                 signer
             );
 
@@ -234,7 +234,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
             } catch {
                 // Preserve the transaction path if the on-chain read fails.
             }
-            if (onChainBounty?.active === false) {
+            if (onChainBounty?.active === false || (bounty.escrowVersion === 2 && await escrow.paidHunter(bounty.onChainId, submission.hunterWallet))) {
                 await syncInactiveApproval(escrow, provider);
                 return;
             }
@@ -245,7 +245,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
                 setApprovalLabel("Confirm in wallet...");
                 tx = await escrow.approveBounty(
                     bounty.onChainId,
-                    submission.hunterWallet
+                    submission.hunterWallet, ...proofArgs
                 );
             } catch (error) {
                 if (ethers.isError(error, "CALL_EXCEPTION") && error.reason === "Inactive") {
@@ -294,12 +294,12 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
             const signer = await provider.getSigner();
 
             const escrow = new ethers.Contract(
-                ESCROW_ADDRESS,
-                ESCROW_ABI,
+                deployment.address,
+                deployment.abi,
                 signer
             );
 
-            const tx = await escrow.reject(bounty.onChainId, submission.hunterWallet);
+            const tx = await escrow.reject(bounty.onChainId, submission.hunterWallet, ...proofArgs);
 
             await tx.wait();
 
@@ -309,6 +309,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
                 submissionId: submission._id,
                 bountyId: bounty._id,
                 ...auth,
+                txHash: tx.hash,
             });
 
             onApproved?.();
@@ -386,12 +387,13 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
                     />
                 </figure>
 
+                {user && String(bounty.creator) === user._id && (
+                    <ProofReview key={`${submission._id}:${user.walletAddress}`} submissionId={submission._id} />
+                )}
+
                 <footer className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-t pt-2 border-paper-line dark:border-ink-line">
                     <div className="flex items-center gap-1">
-                        <button aria-label="Like submission" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
-                            <ThumbsUp size={18} aria-hidden="true" />
-                            <span>0</span>
-                        </button>
+                        <LikeButton targetType="submission" targetId={submission._id} count={submission.likeCount} />
                         <button aria-label="Submission comments" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                             <MessageCircle size={18} aria-hidden="true" />
                             <span>0</span>
@@ -419,11 +421,8 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
             </article>
 
             {confirmOpen && (
-                <div className="fixed inset-0 z-[1100] flex items-end justify-center bg-ink-canvas/70 lg:items-center lg:p-6">
+                <GlassModal open titleId={`approval-dialog-title-${submission._id}`} maxWidth="lg:max-w-md" onClose={() => setConfirmOpen(false)}>
                     <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby={`approval-dialog-title-${submission._id}`}
                         className="lg:max-w-md flex max-h-[calc(100dvh-1rem)] w-full min-w-0 flex-col overflow-hidden rounded-t-panel bg-paper-surface text-paper-text shadow-overlay dark:bg-ink-surface dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel"
                     >
                         <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6">
@@ -493,7 +492,7 @@ export default function SubmissionCard({ submission, bounty, onApproved }: Props
                             )}
                         </div>
                     </div>
-                </div>
+                </GlassModal>
             )}
         </>
     );

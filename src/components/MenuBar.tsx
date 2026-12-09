@@ -18,30 +18,11 @@ export default function MenuBar() {
     const pathname = usePathname();
     const router = useRouter();
 
-    const [isDark, setIsDark] = useState(false);
-    const [mounted, setMounted] = useState(false);
     const [visible, setVisible] = useState(true);
     const [lastScrollY, setLastScrollY] = useState(0); // ✅ NEW
 
     const isMapPage = pathname === "/map";
 
-    // Theme init
-    useEffect(() => {
-        let stored: string | null = null;
-        try {
-            stored = localStorage.getItem("theme");
-        } catch {}
-
-        if (stored === null || stored === "dark") {
-            document.documentElement.classList.add("dark");
-            setIsDark(true);
-        } else {
-            document.documentElement.classList.remove("dark");
-            setIsDark(false);
-        }
-
-        setMounted(true);
-    }, []);
 
     // ✅ NEW: Scroll hide/show (all pages)
     useEffect(() => {
@@ -80,8 +61,6 @@ export default function MenuBar() {
         window.addEventListener("mousemove", handleMouseMove);
         return () => window.removeEventListener("mousemove", handleMouseMove);
     }, [isMapPage]);
-
-    if (!mounted) return null;
 
     const header = (
         <header

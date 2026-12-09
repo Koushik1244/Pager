@@ -20,13 +20,14 @@ export default function CreateUsernameModal({
     const suggestions = ["pager_0x", "explorer_nyc", "web3_local"];
 
     return (
-        <GlassModal onClose={onClose} open={open} maxWidth="max-w-md">
-            <section role="dialog" aria-modal="true" aria-labelledby="choose-username-title" className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]">
+        <GlassModal titleId="choose-username-title" onClose={onClose} open={open} maxWidth="lg:max-w-md">
+            <section className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]">
                 <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">
                     <div>
                         <h2 id="choose-username-title" className="font-display text-xl font-bold leading-tight">Choose your username</h2>
                         <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">Other people can find you by this name.</p>
                     </div>
+                    <button type="button" onClick={onClose} className="min-h-11 px-2 font-semibold underline">Cancel</button>
                 </header>
                 <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
                     <div className="space-y-2">

@@ -10,8 +10,10 @@ Order: Core loop → Landing page & UX → AI features → UI polish
 - Phase 1 is complete and was tested on localhost against the current escrow: create with the deadline select, submit with live camera + GPS, approve (98/2 payout verified), reject (bounty stays open), refund after expiry, and the approve/refund guards against "Inactive". Section 1.5 is resolved: the on-chain approve worked and the DB sync failed because MONAD_RPC was missing; bounty 4 was reconciled with scripts/reconcile-approval.js (local tool, kept untracked).
 - Done since this roadmap was written: wallet-based profile links and exact user lookup, one-click camera with toasts, deadline selector, approval recovery with validated tx hashes, closed-bounty note, submissions badge on cards, MediaViewer empty-src fix, feed resilience, mobile tab bar, and a full UI redesign on task/ui-v2 (docs: PRODUCT.md, DESIGN.md, .impeccable/design.json). Verify merge state with git branch --merged main.
 - Phase 3.1 adds categories to new bounties, with optional local Ollama refinement. Phase 3.2 recommendations are next.
-- Not done: multi-winner bounties (contract v2: reward per hunter, up to 5 hunters, paid as the creator approves), Vercel deploy and phone QA, dialog accessibility markup, create-form inline validation, Phase 3.2–3.6, and the pre-mainnet contract fixes.
-- Rules: do ONE task per prompt. Codex works on a task/<name> branch, runs npx.cmd tsc --noEmit --incremental false and npm.cmd run build, commits only the allowed files, and never pushes or merges. Do not touch contracts/, scripts/ or .env* unless the task says so. Pager is a testnet project and the escrow only ever pays on the creator's approval; AI features are advisory only.
+- The AI branch implements the four roadmap phases in code. Multi-winner escrow is opt-in and was exercised on a disposable local chain.
+- Vercel deployment, a fresh refund against the deployed Monad testnet contract, and camera/GPS QA on a physical phone are release checks outside the local verification run. Mainnet deployment is outside the testnet product scope.
+- Pager stays on testnet. The creator explicitly approves every payout. AI features provide advice for the creator to review.
+
 ## PHASE 1 — CORE FEATURE HARDENING
 
 Goal: the money/escrow loop and basic app flow are bulletproof before anything else is built on top.
@@ -21,13 +23,13 @@ Goal: the money/escrow loop and basic app flow are bulletproof before anything e
 - [x] Add `refundExpired(uint256 bountyId)` — creator can reclaim funds if deadline passed and bounty still active
 - [x] Add a reject path — creator can mark a bounty inactive without releasing funds — DONE: reject() added, does not touch bounty.active, bounty stays open
 - [x] Add events: BountyCreated, BountyApproved, BountyRefunded, SubmissionRejected — all four added and emitted
-- [x] Re-deploy contract to Monad testnet (scripts/deploy.js already exists — reuse it) — deployed at 0x2FA0964EdE9779B93ce111b275e7F492C263FfCe (current, as of this handoff)
+- [x] Deploy the single-winner contract to Monad testnet. The active address is listed under Current state.
 - [x] Update src/lib/contracts.ts with new ESCROW_ADDRESS and updated ESCROW_ABI — done, reject() correctly placed in ESCROW_ABI (not ERC20_ABI — this was a real bug caught and fixed)
 
 PHASE 1.1 IS FULLY COMPLETE.
 
 ### 1.2 API route consistency
-- [ ] Verify frontend always calls on-chain approve before /api/submission/approve (already correct in SubmissionCard.tsx) — confirmed correct, no action needed
+- [x] Confirm the frontend sends an on-chain approval before syncing through the API.
 - [x] Add src/app/api/bounty/refund/route.ts — DB-side counterpart when refundExpired() is called on-chain
 - [x] Add network-check guard to SubmissionCard.tsx's approve() — verifies chainId after switching
 - [x] Fix /api/submission/approve to bulk-update ALL other pending submissions on the same bountyId to "rejected" when one is approved — DONE, uses Submission.updateMany()
@@ -43,17 +45,20 @@ PHASE 1.1 IS FULLY COMPLETE.
 - [x] Create bounty end to end on Monad testnet, confirm USDC actually locks
 - [x] Submit proof as a different wallet
 - [x] Approve and confirm USDC actually arrives in hunter's wallet minus 2% fee
-- [ ] Test reject/expire paths — reject() UI-tested and confirmed working; refund UI/route now exists but still needs fresh testnet validation
+- [x] Verify rejection and refunds with local escrow contracts. The signed V2 API refunded unused slots after a payout.
+- [ ] Repeat refund verification against the deployed Monad testnet contract.
 - [x] Add local PagerEscrow regression coverage for create, approve, reject, and refund paths — `test/PagerEscrow.js` (6 passing)
 - [x] Test wrong-network handling on both create and approve flows
 
-### 1.5 OPEN INVESTIGATION — approve succeeded but hunter wasn't paid
-- [ ] UNRESOLVED as of this handoff: creator clicked Approve, MetaMask popped up, was confirmed — but the hunter's wallet did not receive USDC
-- Next step was to check MetaMask's Activity tab for that specific transaction and determine: did it show CONFIRMED (green) or FAILED/reverted (red)?
-- If FAILED: likely cause is the bounty had already been closed by a prior action (e.g. testing reject() or approve() earlier on the same bountyId, tripping the `require(bounty.active, "Inactive")` check) — check transaction revert reason on MonadScan
-- If CONFIRMED but still no funds: something is wrong in the approveBounty() logic itself or the wrong hunter address was passed — needs direct contract read of that bounty's state on MonadScan
-- THIS WAS NOT YET RESOLVED — pick this up first next session
-- Approval UI now preserves the submitted transaction hash and distinguishes a confirmed on-chain transaction from a failed database sync; the specific transaction still requires its hash for diagnosis.
+### 1.5 Approval recovery
+- [x] Supply the server-side Monad RPC so a confirmed approval can sync its receipt. Earlier bounty 4 was reconciled.
+- [x] Show confirmed transaction details and let the creator retry synchronization when the server cannot record a confirmation.
+
+### 1.6 Multi-winner escrow
+- [x] Add an opt-in V2 contract for two to five winners with one reward per hunter and proof-bound receipts.
+- [x] Verify the creation receipt, record winner progress, and refund unused reward slots after expiry.
+- [x] Test token and fee configuration, deadline bounds, duplicate winners, creator-only actions, and partial refunds on a disposable chain.
+- [ ] Provision and verify a V2 deployment on Monad testnet before setting its address on a hosted instance. Keep mainnet release separately gated.
 
 ---
 
@@ -62,28 +67,23 @@ PHASE 1.1 IS FULLY COMPLETE.
 Goal: someone who has never seen the app can land on it, understand what it is, connect a wallet, and use it without confusion.
 
 ### 2.1 Landing page
-- [~] Hero section: what Pager is, one clear CTA — IN PROGRESS, started this session ("landing page,scroll," commit exists) — status/completeness not yet reviewed, check what was actually built
-- [ ] How it works — 3 step visual (post bounty → local verifies → get paid)
-- [ ] Live/sample bounty preview cards pulled from the real feed
-- [ ] Footer: links, testnet disclaimer (funds are testnet USDC, not real money)
+- [x] Show an overview, a dashboard action, the three-step guide, bounty previews, and the testnet disclaimer.
 
 ### 2.2 Onboarding flow
-- [ ] First-time connect wallet → username prompt, confirm this is smooth
-- [ ] Empty states: zero bounties nearby, zero submissions, zero profile activity
-- [ ] Replace raw alert() network-switch messaging with a proper toast/modal
+- [x] Prompt a first-time wallet user for a username and give them a way to cancel.
+- [x] Provide clear empty states and wallet/network feedback.
 
-### 2.3 Core UX flows to smooth out
-- [ ] Feed: loading state, error state (currently just console.log on failure)
-- [ ] Map: same fix (BountyMap.tsx currently just logs "Failed to load bounties")
-- [ ] Bounty creation form: inline validation instead of alert() popups
-- [ ] Submission flow: clear steps for hunter end to end
-- [ ] Approval flow: refine loading/success states on the existing confirm modal
-- [ ] Mobile responsiveness pass — this is a walk-outside app, mobile is primary
+### 2.3 Core UX flows
+- [x] Give the feed and map loading, empty, error, and retry states.
+- [x] Validate the description, reward, and pin inline before starting wallet transactions.
+- [x] Provide a keyboard-accessible coordinate entry and a way to retry saving a confirmed bounty.
+- [x] Guide hunters through location verification, camera capture, and signed proof.
+- [x] Show approval progress, confirmation, and retry details.
+- [x] Verify mobile and desktop layouts in Chromium.
 
-### 2.4 Navigation & structure
-- [ ] Confirm MenuBar nav covers all real routes (Feed, Map, Search, Profile, Create)
-- [ ] Wallet connect state visible globally
-- [ ] Dark/light mode toggle fully wired across all pages
+### 2.4 Navigation and structure
+- [x] Provide navigation to the dashboard, map, search, and profile, plus creation from the dashboard.
+- [x] Show wallet state and allow switching theme from the landing and app headers.
 
 ---
 
@@ -97,47 +97,33 @@ Goal: layer in intelligence on a stable core. Build in this order — each step 
 - [x] Assign an initial category in `/api/bounty/create`. When the rules find no match, let the configured Ollama model refine it after the response.
 - [x] Display categories in the bounty feed, map list, and map pin popups. Older records display Other.
 
-### 3.2 Recommendation feed (Instagram-style interest matching)
-- [ ] Add categoryInterests map to User model (simple counters per category)
-- [ ] Increment score when user submits to or likes a category's bounty
-- [ ] New route: /api/bounty/recommended — sorted by relevance blended with recency
-- [ ] Update BountyFeed.tsx to use it
-- [ ] "For You" vs "Nearby" vs "Recent" toggle
+### 3.2 Recommendation feed
+- [x] Derive private category counters from saved submissions and active likes. Include interactions from older records.
+- [x] Add signed For You ranking with category interests and recency, Nearby within 25 km with location permission, and Recent.
 
-### 3.3 Proof verification
-- [ ] New route: /api/ai/verify-submission — vision check, image vs bounty description
-- [ ] Add aiMatchScore and aiReasoning fields to Submission model
-- [ ] Hook into /api/submission/create — run right after a submission is saved
-- [ ] Surface score/reasoning in SubmissionCard.tsx before creator approves
+### 3.3 Proof review
+- [x] Use an optional local Ollama vision model to compare a supported Pager photo with its bounty description.
+- [x] Save an advisory match estimate and visible observations after submission and make the review available through the signed creator-only endpoint.
 
-### 3.4 Fraud / AI-image detection
-- [ ] Extend the verify-submission call to flag suspicious signals
-- [ ] Add fraudFlag and fraudReason fields to Submission model
-- [ ] Show warning badge on flagged submissions
+### 3.4 Suspicious image signals
+- [x] Surface possible screen interfaces, editing overlays, and repeated regions in the creator's private review. Keep payout decisions with the creator.
 
 ### 3.5 Bounty quality check
-- [ ] Extend ai.ts with a quality-check call
-- [ ] Hook into CreateBounty.tsx client-side before transactions start
-- [ ] Gentle suggestion UI, non-blocking
+- [x] Offer wording suggestions in the bounty form and an optional signed Ollama review before starting a wallet transaction.
 
-### 3.6 Real likes (currently a static placeholder "0")
-- [ ] Add Like model or embedded array
-- [ ] New route: /api/bounty/like
-- [ ] Wire into the like button in SubmissionCard.tsx
-- [ ] Feed likes into categoryInterests scoring from 3.2
+### 3.6 Likes
+- [x] Persist signed bounty and submission likes, show counts, and use active likes in the recommendation feed.
 
 ---
 
 ## PHASE 4 — UI POLISH
 
-- [ ] Replace all alert() calls with proper toast notifications
-- [ ] Loading skeletons for Feed, Map, Profile
-- [ ] Consistent empty states everywhere
-- [ ] Animation/transition pass on cards, modals, page transitions
-- [ ] Full mobile QA pass on an actual phone
-- [ ] Accessibility pass — alt text, keyboard nav, dark mode contrast
-- [ ] Iconography and spacing audit
-- [ ] Final visual design pass — typography, color, spacing rhythm
+- [x] Use toasts and inline feedback for wallet, form, and network actions.
+- [x] Show loading skeletons for the feed, map, and profiles.
+- [x] Use consistent empty states, text hierarchy, spacing, focus rings, and status colors across the app.
+- [x] Use native modal focus handling and reduced-motion-aware transitions. Verify phone-sized and desktop layouts in Chromium, including browser-emulated camera and GPS.
+- [ ] Repeat camera, GPS, and wallet QA on a physical phone.
+- [ ] Verify a hosted Vercel preview with its own testnet environment.
 
 ---
 

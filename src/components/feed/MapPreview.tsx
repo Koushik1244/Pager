@@ -17,7 +17,7 @@ export default function MapPreview({ lat, lng }: Props) {
     const mapInstance = useRef<mapboxgl.Map | null>(null);
 
     useEffect(() => {
-        if (!mapRef.current || mapInstance.current) return;
+        if (!mapRef.current || !mapboxgl.accessToken || !mapboxgl.supported()) return;
 
         const isDark = document.documentElement.classList.contains("dark");
 
@@ -31,9 +31,14 @@ export default function MapPreview({ lat, lng }: Props) {
             interactive: false,
         });
 
-        new mapboxgl.Marker({ color: "#866bff" })
+        const marker = new mapboxgl.Marker()
             .setLngLat([lng, lat])
             .addTo(mapInstance.current);
+        return () => {
+            marker.remove();
+            mapInstance.current?.remove();
+            mapInstance.current = null;
+        };
     }, [lat, lng]);
 
     return (

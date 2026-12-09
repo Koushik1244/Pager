@@ -78,7 +78,7 @@ export default function ImageUploader({
                     setIsCheckingLocation(false);
                 }
 
-                if (!locationVerified) return;
+                if (!locationVerified || !activeRef.current) return;
             }
 
             if (!window.isSecureContext) {

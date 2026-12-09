@@ -1,12 +1,16 @@
 //src\app\api\submission\create\route.ts
 
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Submission from "@/models/Submission";
 import Bounty from "@/models/Bounty";
 import User from "@/models/User";
 import { verifyWalletSignature, WalletSignatureError } from "@/lib/auth";
 import { checkSubmissionCreateRules, distanceMeters } from "@/lib/bountyRules";
+import { visionConfigured } from "@/lib/proof-vision";
+import { reviewStoredProof } from "@/lib/submission-review";
+
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
     try {
@@ -83,6 +87,16 @@ export async function POST(req: NextRequest) {
             captureLng: longitude,
             capturedAt: captureTime,
         });
+
+        if (visionConfigured()) {
+            after(async () => {
+                try {
+                    await reviewStoredProof(submission.id, bounty!.description, submission.mediaUrl);
+                } catch {
+                    console.error("Could not store the advisory proof review", submission.id);
+                }
+            });
+        }
 
         return NextResponse.json({ success: true, submission });
     } catch (error) {

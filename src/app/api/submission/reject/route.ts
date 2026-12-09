@@ -7,6 +7,7 @@ import Bounty from "@/models/Bounty";
 import User from "@/models/User";
 import { verifyWalletSignature, WalletSignatureError } from "@/lib/auth";
 import { checkSubmissionActionRules } from "@/lib/bountyRules";
+import { verifyEscrowTransaction, EscrowTransactionVerificationError } from "@/lib/escrowVerification";
 
 export async function POST(req: NextRequest) {
     try {
@@ -30,10 +31,19 @@ export async function POST(req: NextRequest) {
             Bounty.findById(bountyId),
             Submission.findOne({ _id: submissionId, bountyId }),
         ]);
-        const ruleError = checkSubmissionActionRules(bounty, existingSubmission, user._id);
+        const ruleError = checkSubmissionActionRules(bounty, existingSubmission, user._id, bounty?.escrowVersion === 2);
 
         if (ruleError) {
             return NextResponse.json({ error: ruleError.message }, { status: ruleError.status });
+        }
+
+        if (bounty?.escrowVersion === 2) {
+            await verifyEscrowTransaction({
+                txHash: body.txHash, eventName: "SubmissionRejected", bountyId: bounty.onChainId,
+                expectedSender: actingAddress, expectedHunter: existingSubmission.hunterWallet,
+                deployment: bounty, submissionId,
+            });
+            if (existingSubmission.status === "rejected") return NextResponse.json({ success: true });
         }
 
         const submission = await Submission.findOneAndUpdate({
@@ -42,7 +52,7 @@ export async function POST(req: NextRequest) {
             status: "pending",
         }, {
             status: "rejected",
-        }, { new: true });
+        }, { returnDocument: "after" });
 
         if (!submission) {
             return NextResponse.json({ error: "Pending submission not found" }, { status: 404 });
@@ -50,7 +60,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({ success: true });
     } catch (error) {
-        if (error instanceof WalletSignatureError) {
+        if (error instanceof WalletSignatureError || error instanceof EscrowTransactionVerificationError) {
             return NextResponse.json({ error: error.message }, { status: error.status });
         }
         console.error(error);

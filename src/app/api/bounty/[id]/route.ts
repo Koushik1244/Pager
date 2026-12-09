@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Bounty from "@/models/Bounty";
-import { getComputedBountyStatus } from "@/lib/bountyRules";
+import { formatBounties } from "@/lib/bounty-feed";
 
 export async function GET(
     _req: NextRequest,
@@ -17,10 +17,10 @@ export async function GET(
             return NextResponse.json({ error: "Bounty not found" }, { status: 404 });
         }
 
-        const value = bounty.toObject();
+        const [value] = await formatBounties([bounty.toObject()]);
         return NextResponse.json({
             success: true,
-            bounty: { ...value, status: getComputedBountyStatus(value) },
+            bounty: value,
         });
     } catch (error) {
         console.error(error);

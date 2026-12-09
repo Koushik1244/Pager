@@ -7,18 +7,14 @@ import { formatTimeAgo } from "@/lib/utils";
 import { getBountyCategoryLabel } from "@/lib/bounty-categories";
 import MediaViewer from "./MediaViewer";
 import { useUser } from "@/context/UserContext";
-import { Check, Circle, ClipboardList, Clock3, Files, Inbox, MapPin, MessageCircle, RotateCcw, Share2, ThumbsUp, X } from "lucide-react";
+import { Check, Circle, ClipboardList, Clock3, Files, Inbox, MapPin, MessageCircle, RotateCcw, Share2, X } from "lucide-react";
+import LikeButton from "./LikeButton";
 import axios from "axios";
 import { ethers } from "ethers";
-import { ESCROW_ABI, ESCROW_ADDRESS } from "@/lib/contracts";
+import { getBountyEscrow } from "@/lib/contracts";
 import { signAction } from "@/lib/signAction";
 import Link from "next/link";
 import { useToast } from "@/components/ui/Toast";
-
-const REFUND_ABI = [
-    ...ESCROW_ABI,
-    "function bounties(uint256) view returns (address creator, uint256 amount, bool active, uint256 deadline)",
-];
 
 const BOUNTY_FINISHED_MESSAGE = "This bounty is already finished on-chain. Reload to see its current status.";
 const REFUND_REVERT_MESSAGES = new Map([
@@ -165,7 +161,8 @@ export default function BountyCard({
             }
 
             const signer = await provider.getSigner();
-            const escrow = new ethers.Contract(ESCROW_ADDRESS, REFUND_ABI, signer);
+            const deployment = getBountyEscrow(bounty);
+            const escrow = new ethers.Contract(deployment.address, deployment.abi, signer);
 
             let isInactive = false;
             try {
@@ -209,7 +206,12 @@ export default function BountyCard({
             <header className="grid min-w-0 grid-cols-1 gap-3">
                 <div className="min-w-0">
                     <p className="font-display text-xl font-bold leading-tight [overflow-wrap:anywhere]">{bounty.description}</p>
-                    {isCompleted && paidHunterUsername && (
+                    {bounty.escrowVersion === 2 && (
+                        <p className="mt-1 text-sm text-paper-muted dark:text-ink-muted">
+                            {bounty.paidProofIds?.length ?? 0} of {bounty.maxWinners} hunters paid
+                        </p>
+                    )}
+                    {bounty.escrowVersion !== 2 && isCompleted && paidHunterUsername && (
                         <p className="mt-1 text-sm text-paper-muted [overflow-wrap:anywhere] dark:text-ink-muted">
                             Paid to {paidHunterUsername}
                         </p>
@@ -218,7 +220,7 @@ export default function BountyCard({
 
                 <dl className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b pb-3 border-paper-line dark:border-ink-line">
                     <div className="min-w-0">
-                        <dt className="text-sm font-medium text-paper-muted dark:text-ink-muted">Reward</dt>
+                        <dt className="text-sm font-medium text-paper-muted dark:text-ink-muted">{bounty.escrowVersion === 2 ? "Reward per hunter" : "Reward"}</dt>
                         <dd className="break-words font-mono text-xl font-semibold leading-tight tabular-nums text-olive dark:text-lime">
                             {bounty.reward} <span className="font-body text-sm font-semibold text-paper-text dark:text-ink-text">testnet USDC</span>
                         </dd>
@@ -328,10 +330,7 @@ export default function BountyCard({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1">
-                    <button aria-label="Like bounty" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
-                        <ThumbsUp size={18} aria-hidden="true" />
-                        <span>0</span>
-                    </button>
+                    <LikeButton targetType="bounty" targetId={bounty._id} count={bounty.likeCount} />
                     <button aria-label="Bounty comments" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-sm font-semibold hover:bg-paper-inset dark:hover:bg-ink-inset text-olive dark:text-lime focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">
                         <MessageCircle size={18} aria-hidden="true" />
                         <span>0</span>

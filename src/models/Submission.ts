@@ -1,4 +1,4 @@
-import mongoose, { Schema, models, model } from "mongoose";
+import { Schema, models, model } from "mongoose";
 
 const SubmissionSchema = new Schema(
     {
@@ -28,6 +28,13 @@ const SubmissionSchema = new Schema(
             type: String,
             required: true,
         },
+
+        aiReviewStatus: { type: String, enum: ["pending", "complete", "failed"], select: false },
+        aiReviewStartedAt: { type: Date, select: false },
+        aiMatchScore: { type: Number, min: 0, max: 100, select: false },
+        aiReasoning: { type: String, maxlength: 360, select: false },
+        fraudFlag: { type: Boolean, select: false },
+        fraudReason: { type: String, select: false },
 
         status: {
             type: String,

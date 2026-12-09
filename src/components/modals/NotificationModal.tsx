@@ -10,8 +10,8 @@ type Props = {
 
 export default function NotificationModal({ open, onClose }: Props) {
     return (
-        <GlassModal onClose={onClose} open={open} maxWidth="max-w-md">
-            <section role="dialog" aria-modal="true" aria-labelledby="notifications-title" className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]">
+        <GlassModal titleId="notifications-title" onClose={onClose} open={open} maxWidth="lg:max-w-md">
+            <section className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]">
                 <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">
                     <h2 id="notifications-title" className="self-center font-display text-xl font-bold leading-tight">Notifications</h2>
                     <button

@@ -5,15 +5,10 @@ import {
     JsonRpcProvider,
     type LogDescription,
 } from "ethers";
-import { ESCROW_ADDRESS } from "@/lib/contracts";
+import { getBountyEscrow, type BountyDeployment } from "@/lib/contracts";
 
 const MONAD_TESTNET_CHAIN_ID = 10143n;
-const escrowEvents = new Interface([
-    "event BountyApproved(uint256 indexed bountyId, address indexed hunter, uint256 amount)",
-    "event BountyRefunded(uint256 indexed bountyId, address indexed creator, uint256 amount)",
-]);
-
-export type EscrowEventName = "BountyApproved" | "BountyRefunded";
+export type EscrowEventName = "BountyCreated" | "BountyApproved" | "BountyRefunded" | "SubmissionRejected";
 
 export class EscrowTransactionVerificationError extends Error {
     status: number;
@@ -41,6 +36,8 @@ type VerifyEscrowTransactionOptions = {
     bountyId: number;
     expectedSender: string;
     expectedHunter?: string;
+    deployment?: BountyDeployment;
+    submissionId?: string;
 };
 
 export async function verifyEscrowTransaction({
@@ -49,6 +46,8 @@ export async function verifyEscrowTransaction({
     bountyId,
     expectedSender,
     expectedHunter,
+    deployment = {},
+    submissionId,
 }: VerifyEscrowTransactionOptions): Promise<LogDescription> {
     if (!isHexString(txHash, 32)) {
         throw new EscrowTransactionVerificationError("A valid transaction hash is required.", 400);
@@ -63,6 +62,8 @@ export async function verifyEscrowTransaction({
         throw new EscrowTransactionVerificationError("Monad RPC is not configured on the server.", 503);
     }
 
+    const escrow = getBountyEscrow(deployment);
+    const escrowEvents = new Interface(escrow.abi);
     const provider = new JsonRpcProvider(rpcUrl, Number(MONAD_TESTNET_CHAIN_ID), {
         staticNetwork: true,
     });
@@ -86,7 +87,7 @@ export async function verifyEscrowTransaction({
             throw new EscrowTransactionVerificationError("The transaction did not succeed on-chain.", 400);
         }
 
-        if (!sameAddress(transaction.to, ESCROW_ADDRESS)) {
+        if (!sameAddress(transaction.to, escrow.address)) {
             throw new EscrowTransactionVerificationError("The transaction was not sent to the Pager escrow contract.", 400);
         }
 
@@ -98,7 +99,7 @@ export async function verifyEscrowTransaction({
         let matchingEvent: LogDescription | null = null;
 
         for (const log of receipt.logs) {
-            if (!sameAddress(log.address, ESCROW_ADDRESS)) continue;
+            if (!sameAddress(log.address, escrow.address)) continue;
 
             let parsedEvent: LogDescription | null;
             try {
@@ -115,12 +116,16 @@ export async function verifyEscrowTransaction({
                 continue;
             }
 
-            if (eventName === "BountyApproved" && !sameAddress(parsedEvent.args.hunter, expectedHunter ?? "")) {
-                throw new EscrowTransactionVerificationError("The approval event does not name this submission's hunter.", 400);
+            if (expectedHunter && !sameAddress(parsedEvent.args.hunter, expectedHunter)) {
+                throw new EscrowTransactionVerificationError("The escrow event does not name this submission's hunter.", 400);
             }
 
-            if (eventName === "BountyRefunded" && !sameAddress(parsedEvent.args.creator, expectedSender)) {
-                throw new EscrowTransactionVerificationError("The refund event does not name the bounty creator.", 400);
+            if (deployment.escrowVersion === 2 && submissionId &&
+                parsedEvent.args.proofId !== `0x${submissionId.toLowerCase()}`) {
+                throw new EscrowTransactionVerificationError("The escrow event names a different proof.", 400);
+            }
+            if ((eventName === "BountyRefunded" || eventName === "BountyCreated") && !sameAddress(parsedEvent.args.creator, expectedSender)) {
+                throw new EscrowTransactionVerificationError("The escrow event does not name the bounty creator.", 400);
             }
 
             matchingEvent = parsedEvent;

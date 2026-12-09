@@ -57,3 +57,26 @@ body {
 .bounty-category {
   @apply inline-block w-fit max-w-full rounded-field bg-paper-inset px-2 py-1 font-body text-sm font-medium text-paper-muted dark:bg-ink-inset dark:text-ink-muted;
 }
+
+body:has(.pager-dialog[open]) {
+  overflow: hidden;
+}
+body:has(.pager-dialog[open]) .global-toast {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pager-dialog[open], .pager-route {
+    animation: pager-appear 140ms ease-out;
+  }
+  @keyframes pager-appear {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+  }
+}
+
+.draft-field {
+  @apply mt-1 block min-h-11 w-full min-w-0 rounded-field border border-paper-control bg-paper-surface px-3 text-base dark:border-ink-control dark:bg-ink-inset focus-visible:outline-2 focus-visible:outline-olive dark:focus-visible:outline-lime;
+}
+.field-error {
+  @apply text-sm text-paper-alert-text dark:text-coral;
+}

@@ -4,10 +4,12 @@
     import { useRouter } from "next/navigation";
     import { ethers } from "ethers";
     import axios from "axios";
+    import { Moon, Sun } from "lucide-react";
     import { useUser } from "@/context/UserContext";
     import { signAction } from "@/lib/signAction";
     import { useToast } from "@/components/ui/Toast";
 
+    import GlassModal from "./ui/GlassModal";
     import CreateUsernameModal from "@/components/modals/CreateUsernameModal";
     import NotificationModal from "@/components/modals/NotificationModal";
 
@@ -48,15 +50,6 @@
             if (typeof window === "undefined") return;
             setIsDark(document.documentElement.classList.contains("dark"));
         }, []);
-
-        // Lock body scroll when any modal open
-        useEffect(() => {
-            if (showUsernameModal || showNotifications || showProviderPicker) {
-                document.body.style.overflow = "hidden";
-            } else {
-                document.body.style.overflow = "auto";
-            }
-        }, [showUsernameModal, showNotifications, showProviderPicker]);
 
         // ---------------------------
         // Wallet Connection
@@ -200,6 +193,7 @@
 
                 <CreateUsernameModal
                     open={showUsernameModal}
+                    onClose={() => { logout(); setShowUsernameModal(false); }}
                     username={username}
                     setUsername={setUsername}
                     onSave={saveUsername}
@@ -211,14 +205,8 @@
                 />
 
                 {showProviderPicker && (
-                    <div className="fixed inset-0 z-[100] flex items-end justify-center lg:items-center lg:p-6">
-                        <div
-                            onClick={() => setShowProviderPicker(false)}
-                            aria-hidden="true"
-                            className="absolute inset-0 bg-ink-canvas/65"
-                        />
-
-                        <section role="dialog" aria-modal="true" aria-labelledby="choose-wallet-title" className="relative lg:max-w-sm flex max-h-[calc(100dvh-1rem)] w-full min-w-0 flex-col overflow-hidden rounded-t-panel bg-paper-surface text-paper-text shadow-overlay dark:bg-ink-surface dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel">
+                    <GlassModal open titleId="choose-wallet-title" maxWidth="lg:max-w-sm" onClose={() => setShowProviderPicker(false)}>
+                        <section className="relative lg:max-w-sm flex max-h-[calc(100dvh-1rem)] w-full min-w-0 flex-col overflow-hidden rounded-t-panel bg-paper-surface text-paper-text shadow-overlay dark:bg-ink-surface dark:text-ink-text lg:max-h-[calc(100dvh-3rem)] lg:rounded-panel">
                             <header className="shrink-0 space-y-1 border-b px-4 py-4 lg:px-6 border-paper-line dark:border-ink-line">
                                 <h3 id="choose-wallet-title" className="font-display text-xl font-bold">
                                     Choose wallet
@@ -250,11 +238,17 @@
                                 </button>
                             </footer>
                         </section>
-                    </div>
+                    </GlassModal>
                 )}
 
                 {/* ----------------- Main ----------------- */}
                 <div data-wallet-control className="flex min-w-0 items-center gap-2">
+                    {(!user || !showAvatarDropdown) && (
+                        <button type="button" aria-label="Dark mode" aria-pressed={isDark} onClick={toggleTheme}
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-paper-control text-paper-text hover:bg-paper-inset focus-visible:outline focus-visible:outline-2 focus-visible:outline-olive dark:border-ink-control dark:text-ink-text dark:hover:bg-ink-inset dark:focus-visible:outline-lime">
+                            {isDark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
+                        </button>
+                    )}
                     {/* Connect Button */}
                     {!user && (
                         <button

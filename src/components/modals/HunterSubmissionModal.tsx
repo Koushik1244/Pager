@@ -133,11 +133,8 @@ export default function HunterSubmissionModal({
     };
 
     return (
-        <GlassModal open={open} onClose={onClose} maxWidth="max-w-md">
+        <GlassModal titleId="submit-proof-title" open={open} onClose={onClose} maxWidth="lg:max-w-md">
             <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="submit-proof-title"
                 className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-3rem)]"
             >
                 <header className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-4 sm:px-6 border-paper-line dark:border-ink-line">

@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Bounty from "@/models/Bounty";
-import { getComputedBountyStatus } from "@/lib/bountyRules";
+import { formatBounties } from "@/lib/bounty-feed";
 
 export async function GET() {
     try {
@@ -13,10 +13,7 @@ export async function GET() {
             .sort({ createdAt: -1 })
             .limit(50);
 
-        const responseBounties = bounties.map((bounty) => {
-            const value = bounty.toObject();
-            return { ...value, status: getComputedBountyStatus(value) };
-        });
+        const responseBounties = await formatBounties(bounties.map((bounty) => bounty.toObject()));
 
         return NextResponse.json({ success: true, bounties: responseBounties });
     } catch (error) {

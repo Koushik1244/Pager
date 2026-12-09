@@ -2,12 +2,14 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useUser } from "@/context/UserContext";
 import BountyCard, { type SubmissionStatus } from "./feed/BountyCard";
 import HunterSubmissionModal from "./modals/HunterSubmissionModal";
 import { useToast } from "@/components/ui/Toast";
+import { signAction } from "@/lib/signAction";
+import { NEARBY_KM } from "@/lib/recommendations";
 
 type FeedSubmission = {
     status: SubmissionStatus;
@@ -16,11 +18,70 @@ type FeedSubmission = {
 };
 
 type SubmissionsMap = Partial<Record<string, FeedSubmission[]>>;
+type FeedMode = "for-you" | "nearby" | "recent";
+type FeedRequest = { mode: "recent" } | { mode: "nearby"; lat: number; lng: number }
+    | ({ mode: "for-you" } & Awaited<ReturnType<typeof signAction>>);
+const tabs = [["for-you", "For You"], ["nearby", "Nearby"], ["recent", "Recent"]] as const;
 
 export default function BountyFeed() {
     const { user } = useUser();
+    return <FeedViews key={user?.walletAddress ?? ""} wallet={user?.walletAddress} />;
+}
 
-    const [bounties, setBounties] = useState<any[]>([]);
+function FeedViews({ wallet }: { wallet?: string }) {
+    const [mode, setMode] = useState<FeedMode>("recent");
+    const [request, setRequest] = useState<FeedRequest | null>({ mode: "recent" });
+    const [issue, setIssue] = useState("");
+    const selection = useRef(0);
+
+    async function select(next: FeedMode) {
+        const current = ++selection.current;
+        setMode(next);
+        setIssue("");
+        setRequest(null);
+        let options: FeedRequest;
+        try {
+            if (next === "nearby") {
+                if (!navigator.geolocation) throw new Error("Location unavailable");
+                const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+                    navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 60_000, timeout: 10_000 })
+                );
+                options = { mode: next, lat: Number(coords.latitude.toFixed(3)), lng: Number(coords.longitude.toFixed(3)) };
+            } else if (next === "for-you") {
+                if (!wallet) throw new Error("Wallet required");
+                const auth = await signAction("bounty/recommended", "for-you");
+                if (auth.walletAddress.toLowerCase() !== wallet.toLowerCase()) throw new Error("Wrong wallet");
+                options = { mode: next, ...auth };
+            } else {
+                options = { mode: next };
+            }
+            if (current === selection.current) setRequest(options);
+        } catch {
+            if (current !== selection.current) return;
+            setIssue(next === "nearby" ? "Allow location access to find nearby bounties, or browse Recent."
+                : wallet ? "Sign with your connected wallet to see personalized bounties." : "Connect your wallet to see personalized bounties.");
+        }
+    }
+
+    return (
+        <div className="grid min-w-0 gap-4">
+            <div role="group" aria-label="Bounty feed order" className="flex gap-1 border-b border-paper-line dark:border-ink-line">
+                {tabs.map(([value, label]) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => void select(value)}
+                    className={`min-h-11 border-b-2 px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-olive dark:focus-visible:outline-lime ${mode === value ? "border-olive text-olive dark:border-lime dark:text-lime" : "border-transparent text-paper-muted hover:text-paper-text dark:text-ink-muted dark:hover:text-ink-text"}`}>
+                    {label}
+                </button>)}
+            </div>
+            {issue ? <p role="status" className="text-sm text-paper-muted dark:text-ink-muted">{issue}</p>
+                : request ? <FeedResults key={selection.current} request={request} retry={() => void select(mode)} />
+                : <p role="status" className="text-sm text-paper-muted dark:text-ink-muted">{mode === "nearby" ? "Finding your location…" : "Waiting for wallet signature…"}</p>}
+        </div>
+    );
+}
+
+function FeedResults({ request, retry }: { request: FeedRequest; retry: () => void }) {
+    const { user } = useUser();
+
+    const [bounties, setBounties] = useState<{ _id: string }[]>([]);
     const [submissionsMap, setSubmissionsMap] = useState<SubmissionsMap>({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -42,14 +103,16 @@ export default function BountyFeed() {
         setError("");
 
         try {
-            const res = await axios.get("/api/bounty/all");
+            const res = request.mode === "recent"
+                ? await axios.get<{ bounties: { _id: string }[] }>("/api/bounty/all")
+                : await axios.post<{ bounties: { _id: string }[] }>("/api/bounty/recommended", request);
             const bountiesData = res.data.bounties;
 
             setBounties(bountiesData);
 
             // A failed submission request should only affect its own badge.
             const results = await Promise.allSettled(
-                bountiesData.map(async (bounty: any) => {
+                bountiesData.map(async (bounty) => {
                     const subs = await fetchSubmissions(bounty._id);
                     return { id: bounty._id, subs };
                 })
@@ -71,7 +134,7 @@ export default function BountyFeed() {
             setLoading(false);
         }
 
-    }, []);
+    }, [request]);
 
     useEffect(() => {
         void fetchBounties();
@@ -95,7 +158,7 @@ export default function BountyFeed() {
     }
 
     const retryButton = (
-        <button onClick={() => void fetchBounties()} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
+        <button onClick={retry} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control bg-lime px-4 py-3 text-sm font-semibold text-ink-canvas hover:bg-lime-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive dark:focus-visible:outline-lime motion-safe:transition-colors motion-safe:duration-[120ms]">Retry</button>
     );
 
     if (error) {
@@ -110,8 +173,8 @@ export default function BountyFeed() {
     if (bounties.length === 0) {
         return (
             <div className="rounded-panel border border-paper-line bg-paper-surface p-4 text-paper-text dark:border-ink-line dark:bg-ink-surface dark:text-ink-text">
-                <h2 className="font-display text-xl font-bold leading-tight">No bounties yet</h2>
-                <p className="mt-2 text-base leading-normal text-paper-muted dark:text-ink-muted">Posted bounties will appear here.</p>
+                <h2 className="font-display text-xl font-bold leading-tight">{request.mode === "nearby" ? "No bounties nearby" : "No bounties yet"}</h2>
+                <p className="mt-2 text-base leading-normal text-paper-muted dark:text-ink-muted">{request.mode === "nearby" ? `No bounties within ${NEARBY_KM} km. Choose Recent to browse other locations.` : "Posted bounties will appear here."}</p>
             </div>
         );
     }

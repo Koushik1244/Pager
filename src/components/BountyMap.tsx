@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import axios from "axios";
@@ -37,7 +39,7 @@ export default function BountyMap() {
 
     // Initialize map
     useEffect(() => {
-        if (!mapContainer.current || mapRef.current) return;
+        if (!mapContainer.current || !mapboxgl.accessToken || !mapboxgl.supported()) return;
 
         mapRef.current = new mapboxgl.Map({
             container: mapContainer.current,
@@ -47,6 +49,12 @@ export default function BountyMap() {
         });
 
         mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+        return () => {
+            markersRef.current.forEach(marker => marker.remove());
+            markersRef.current = [];
+            mapRef.current?.remove();
+            mapRef.current = null;
+        };
     }, []);
 
     // Add markers
@@ -64,9 +72,10 @@ export default function BountyMap() {
             if (lat == null || lng == null) return;
 
             const el = document.createElement("div");
+            el.setAttribute("aria-label", `Show map pin for ${bounty.description}`);
 
             el.className = `
-                h-11 w-11 cursor-pointer rounded-control after:absolute after:inset-3 after:border-2 after:border-ink-canvas
+                h-11 w-11 cursor-pointer rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime after:absolute after:inset-3 after:border-2 after:border-ink-canvas
                 ${bounty.status === "completed"
                     ? "after:rounded-field after:bg-mint"
                     : "after:rounded-full after:bg-lime"}
@@ -121,9 +130,14 @@ export default function BountyMap() {
                         [&_.mapboxgl-popup-content]:rounded-control [&_.mapboxgl-popup-content]:bg-paper-surface [&_.mapboxgl-popup-content]:p-0 dark:[&_.mapboxgl-popup-content]:bg-ink-surface
                         [&_.mapboxgl-popup-close-button]:min-h-11 [&_.mapboxgl-popup-close-button]:min-w-11 [&_.mapboxgl-popup-close-button]:rounded-control [&_.mapboxgl-popup-close-button]:text-xl [&_.mapboxgl-popup-close-button]:text-olive dark:[&_.mapboxgl-popup-close-button]:text-lime [&_.mapboxgl-popup-close-button:focus-visible]:outline [&_.mapboxgl-popup-close-button:focus-visible]:outline-2 [&_.mapboxgl-popup-close-button:focus-visible]:outline-olive dark:[&_.mapboxgl-popup-close-button:focus-visible]:outline-lime"
                 />
+                {!loading && !error && !mapboxgl.accessToken && (
+                    <p className="absolute inset-x-3 top-3 rounded-control bg-paper-surface p-3 text-sm dark:bg-ink-surface">
+                        The interactive map is unavailable. Browse bounty locations in the list.
+                    </p>
+                )}
                 {loading && (
-                    <div role="status" className="absolute inset-0 z-10 grid place-items-center px-4 text-center bg-paper-inset dark:bg-ink-inset" aria-label="Loading map">
-                        <p className="text-base font-semibold">Loading map and bounties...</p>
+                    <div className="absolute inset-0 z-10 grid place-items-center px-4 bg-paper-surface dark:bg-ink-surface">
+                        <div className="w-full max-w-md"><LoadingSkeleton label="Loading map and bounties" /></div>
                     </div>
                 )}
                 {!loading && error && (

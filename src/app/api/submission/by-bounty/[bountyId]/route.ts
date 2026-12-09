@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Submission from "@/models/Submission";
+import { addLikeCounts } from "@/lib/likes";
 
 export async function GET(
     req: NextRequest,
@@ -20,7 +21,7 @@ export async function GET(
 
         return NextResponse.json({
             success: true,
-            submissions,
+            submissions: await addLikeCounts("submission", submissions.map((row) => row.toObject())),
         });
     } catch (error) {
         console.error(error);

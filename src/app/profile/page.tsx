@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useUser } from "@/context/UserContext";
@@ -97,7 +99,9 @@ export default function ProfilePage() {
 
     if (loading) {
         return (
-            <p role="status" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">Loading profile...</p>
+            <main className="mx-auto w-full max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8">
+            <LoadingSkeleton variant="profile" label="Loading profile" />
+        </main>
         );
     }
 

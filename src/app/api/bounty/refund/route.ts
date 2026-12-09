@@ -60,6 +60,7 @@ export async function POST(req: NextRequest) {
             eventName: "BountyRefunded",
             bountyId: bounty.onChainId,
             expectedSender: actingAddress,
+            deployment: bounty,
         });
 
         if (alreadySynced) {

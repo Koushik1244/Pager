@@ -85,6 +85,17 @@ To enable model-assisted categorization, start [Ollama](https://docs.ollama.com/
 
 If the built-in rules find no match, Pager saves **Other** and sends up to 2,000 characters of the description to the configured model after responding. A valid category then appears in the feed and on the map on the next load. If the model times out or returns an invalid category, the bounty keeps **Other**. Categories are advisory and have no effect on escrow.
 
+### Recommendations and proof review
+
+- **For You** uses signed wallet access to rank recent bounties by the categories a user submits to or likes. **Nearby** requests location on selection and looks within 25 km. **Recent** is public.
+- Bounty and submission likes are signed and the counts are public.
+- The create form offers local wording suggestions. Set the text model as above to enable optional signed wording review.
+- Set `OLLAMA_VISION_MODEL` to a local model that supports images and structured JSON. `OLLAMA_VISION_BASE_URL` defaults to `http://127.0.0.1:11434`. Pager sends a bounded photo rendition from its own Cloudinary upload folder and the bounty description to the configured server. The creator signs to see the stored match estimate and any visual cues that warrant review. Model observations can be wrong. Approval remains a separate wallet action.
+
+### Multi-winner escrow on testnet
+
+The app uses V1 for single-winner bounties. To enable two to five winners, configure `NEXT_PUBLIC_ESCROW_V2_ADDRESS` with a verified `PagerEscrowV2` testnet deployment using the app's configured testnet USDC and intended fee recipient. Set the address for the server and rebuild the frontend. Each approval pays one distinct hunter from the total deposit. After expiry, a creator can refund the amount reserved for unfilled slots.
+
 ## Architecture
 
 | Layer | Implementation |
@@ -120,11 +131,15 @@ The dashboard keeps bounty cards visible when some submission requests fail. It 
 | GET | `/api/bounty/all` | List up to 50 recent bounties with their display status. |
 | GET | `/api/bounty/[id]` | Read one bounty by its MongoDB ID. |
 | POST | `/api/bounty/create` | Save a signed bounty record with its initial category using the ID and deadline obtained during creation. |
+| POST | `/api/bounty/recommended` | List For You or Nearby bounties. |
+| POST | `/api/bounty/like` | Toggle a signed bounty or submission like and return the current count. |
 | POST | `/api/bounty/refund` | Verify the creator and refund receipt, then record the refund. |
 | GET | `/api/submission/by-bounty/[bountyId]` | List submissions for a bounty. |
 | POST | `/api/submission/create` | Save signed proof with a photo URL, coordinates, and a capture timestamp. |
 | POST | `/api/submission/approve` | Verify an approval receipt, mark the selected proof approved, reject other pending proofs, and complete the bounty. |
 | POST | `/api/submission/reject` | Record the creator's rejection of a pending proof. |
+| POST | `/api/ai/verify-submission` | Read or retry a creator's private photo review. |
+| POST | `/api/ai/bounty-quality` | Review a signed bounty draft for missing details. |
 | POST | `/api/upload` | Upload an image using the multipart `file` field. |
 | POST | `/api/user/connect` | Load or register a Pager profile for a wallet address. |
 | POST | `/api/user/set-username` | Save a username after verifying the wallet signature. |
@@ -140,6 +155,7 @@ The handlers live in [src/app/api/](src/app/api).
 npx tsc --noEmit --incremental false
 npm run lint
 npm run test:categories
+node --test tests/*.test.mjs
 npm run build
 ```
 
@@ -150,10 +166,10 @@ Start a successful production build with `npm run start`. The build uses the app
 Hardhat loads `.env` separately from the Next.js `.env.local` file. The configuration reads `MONAD_RPC` and expects a valid `PRIVATE_KEY` for its named testnet network, even when the tests select the local network. Use a disposable development key with no real funds. [hardhat.config.js](hardhat.config.js)
 
 ```sh
-npx hardhat test --network hardhat --no-compile test/PagerEscrow.js
+npx hardhat test --network hardhat test/PagerEscrow.js test/PagerEscrowV2.js
 ```
 
-The escrow tests deploy a mock ERC-20 and cover locking rewards, deadline limits, payout and fees, rejection, and refunds. They run on an in-process chain using the checked-in artifacts. Omit `--no-compile` to rebuild the artifacts after a contract change. The app already references a deployed testnet escrow, so local development does not require redeployment. [PagerEscrow.js](test/PagerEscrow.js)
+The escrow tests deploy a mock ERC-20 and cover locking rewards, deadline limits, payout and fees, rejection, and refunds. They compile both contracts and run on an in-process chain. The V2 suite also checks payout to distinct hunters and refund of unfilled slots. The app already references a deployed testnet escrow, so local development does not require redeployment. [PagerEscrow.js](test/PagerEscrow.js)
 
 ### Manual testnet checks
 
@@ -176,6 +192,6 @@ The escrow tests deploy a mock ERC-20 and cover locking rewards, deadline limits
 
 ## Roadmap
 
-The core testnet workflow and the landing and dashboard redesign are implemented. The roadmap tracks the remaining refund verification, real-device QA, UX polish, and planned AI features. [Build roadmap](pager-roadmap%20.md)
+The roadmap records the implemented features and the remaining hosted, physical-device, and deployed-testnet checks. [Build roadmap](pager-roadmap%20.md)
 
 For product decisions and interface conventions, see [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).

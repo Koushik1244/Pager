@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
+
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -92,7 +94,9 @@ export default function PublicProfilePage() {
     }, [loadProfile]);
 
     if (loading) {
-        return <p role="status" className="mx-auto w-full min-w-0 max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8 2xl:px-12 text-base text-paper-muted dark:text-ink-muted">Loading profile...</p>;
+        return <main className="mx-auto w-full max-w-[80rem] px-4 py-6 sm:px-6 lg:py-8 xl:px-8">
+            <LoadingSkeleton variant="profile" label="Loading profile" />
+        </main>;
     }
 
     if (!profile) {

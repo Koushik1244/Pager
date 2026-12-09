@@ -55,12 +55,22 @@ const BountySchema = new Schema(
             type: Number,
             default: null,
         },
+        escrowVersion: { type: Number, enum: [1, 2], default: 1 },
+        escrowAddress: String,
+        maxWinners: { type: Number, min: 1, max: 5, default: 1 },
+        paidProofIds: { type: [String], default: undefined },
+        createTxHash: String,
         refundTxHash: {
             type: String,
         },
     },
     { timestamps: true }
 );
+
+BountySchema.index({ escrowAddress: 1, onChainId: 1 }, {
+    unique: true, partialFilterExpression: { escrowVersion: 2 },
+});
+BountySchema.index({ createTxHash: 1 }, { unique: true, sparse: true });
 
 const Bounty = models.Bounty || model("Bounty", BountySchema);
 

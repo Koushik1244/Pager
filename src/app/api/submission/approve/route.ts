@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
         const alreadySynced =
             submission?.status === "approved" && submission.approvedTxHash === txHash;
         const allowSyncedReplay =
+            bounty?.escrowVersion === 2 ||
             Boolean(alreadySynced && bounty && ["open", "completed"].includes(bounty.status));
         const ruleError = checkSubmissionActionRules(
             bounty,
@@ -70,7 +71,21 @@ export async function POST(req: NextRequest) {
             bountyId: validBounty.onChainId,
             expectedSender: actingAddress,
             expectedHunter: validSubmission.hunterWallet,
+            deployment: validBounty,
+            submissionId,
         });
+
+        if (validBounty.escrowVersion === 2) {
+            // Proof IDs are part of the v2 receipt. Replaying either write repairs a partial sync.
+            await Submission.updateOne({ _id: submissionId }, { $set: { status: "approved", approvedTxHash: txHash } });
+            const updated = await Bounty.findByIdAndUpdate(bountyId,
+                { $addToSet: { paidProofIds: validSubmission._id.toString() } }, { returnDocument: "after" });
+            if (updated && updated.paidProofIds.length === updated.maxWinners) {
+                await Bounty.updateOne({ _id: bountyId, status: "open" }, { $set: { status: "completed" } });
+                await Submission.updateMany({ bountyId, status: "pending" }, { $set: { status: "rejected" } });
+            }
+            return NextResponse.json({ success: true });
+        }
 
         if (alreadySynced && validBounty.status === "completed") {
             return NextResponse.json({ success: true });

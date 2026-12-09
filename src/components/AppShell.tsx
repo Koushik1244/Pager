@@ -12,7 +12,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     return (
         <div className="min-h-screen [--mobile-tab-bar-height:calc(4rem+1px+env(safe-area-inset-bottom))] pb-[var(--mobile-tab-bar-height)] lg:pb-0 lg:pl-60">
             <MenuBar />
-            {children}
+            <div className="pager-route" key={pathname}>{children}</div>
         </div>
     );
 }
